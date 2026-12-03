@@ -3,58 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fretboard Scale Atlas</title>
+<title>FretAtlas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a luthier's bench — tactile, confident, built for practice.
+/* VOICE: a luthier's bench, tactile and confident, built for practice.
    IDEA: a real guitar neck under bench light, scale tones as stickers.
-   PICTURE: the full-width fretboard, wood, frets, strings, sliding dots.
-   COLOUR and TYPE: warm stone ground; orange = primary, teal = secondary; Barlow Condensed + Barlow.
-   LAYOUT: key strip, scale pickers, neck, controls, then readout + print pack. */
-:root{color-scheme:light dark;--bg:light-dark(#f1ece4,#14110f);--ink:light-dark(#1d1915,#efe8de);--mut:light-dark(#6b6157,#a89d90);--card:light-dark(#fffcf7,#1f1b18);--line:light-dark(#ddd3c6,#3a322c);--P:light-dark(#e2501f,#ff7a4a);--S:light-dark(#0f8497,#3cc6d6);--maj:light-dark(#b97900,#f2b84b);--min:light-dark(#3553b5,#8aa4ff);--dim:light-dark(#6d6d6d,#b0b0b0)}
+   PICTURE: the full-width fretboard: wood, frets, strings, sliding dots.
+   COLOUR and TYPE: the user's palette drives the brand accent; Barlow Condensed + Barlow.
+   LAYOUT: brand bar, key strip, scale pickers, neck, controls, readout; drawers for settings and print. */
+:root{color-scheme:light dark;--bg:light-dark(#f1ece4,#14110f);--ink:light-dark(#1d1915,#efe8de);--mut:light-dark(#6b6157,#a89d90);--card:light-dark(#fffcf7,#1f1b18);--line:light-dark(#ddd3c6,#3a322c);--shade:light-dark(rgba(29,25,21,.45),rgba(0,0,0,.6));--P:#e2501f;--S:#0f8497;--Pt:#fff;--St:#fff;--maj:light-dark(#b97900,#f2b84b);--min:light-dark(#3553b5,#8aa4ff);--dim:light-dark(#6d6d6d,#b0b0b0);--dur:.55s;--cf:"Barlow Condensed",Barlow,system-ui,sans-serif;--bf:Barlow,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-app=light]{color-scheme:light}:root[data-app=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--bf);overflow-x:clip}
 .band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
 .wrap{max-width:1320px;margin:0 auto}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:var(--cf);line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(30px,4.4vw,50px);font-weight:800}
 h1 .p{color:var(--P)}h1 .s{color:var(--S)}
 h2{font-size:24px;font-weight:700;margin-bottom:10px}
-.sub{color:var(--mut);margin:6px 0 0;font-size:16px}
-button,select{font:inherit;color:inherit}
+h3{font-size:19px;font-weight:700;margin:22px 0 8px}
+.sub{color:var(--mut);margin:6px 0 0}
+button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--S);outline-offset:2px}
+.brandbar{display:flex;align-items:center;gap:12px;padding:12px max(4vw,14px);border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo svg{width:38px;height:38px;flex:none}
+.wm{font:800 27px/1 var(--cf);letter-spacing:-.01em}.wm span{color:var(--P)}
+.tag{color:var(--mut);font-size:15px;padding-left:12px;border-left:1px solid var(--line)}
+.bb{height:44px;border-radius:11px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-weight:600;display:flex;gap:8px;align-items:center}
+.bb.acc{background:var(--P);color:var(--Pt);border-color:var(--P)}
 .top{padding-bottom:12px}
 .keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;align-items:center}
-.k{min-width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:700 19px "Barlow Condensed",system-ui,sans-serif;transition:background .2s,color .2s,transform .2s}
+.k{min-width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:700 19px var(--cf);transition:background .2s,color .2s,transform .2s}
 .k:hover{transform:translateY(-1px)}
 .k[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .k.nav{min-width:44px;font-size:20px}
 .k.play{min-width:92px;font-size:17px}
-.k.play[aria-pressed=true]{background:var(--P);border-color:var(--P);color:#fff}
+.k.play[aria-pressed=true]{background:var(--P);border-color:var(--P);color:var(--Pt)}
 .mini{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:15px}
 .gap{flex:1 1 8px}
-.scales{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;margin:14px 0 16px}
+.scales{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;margin:14px 0 16px}
 .pick{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 14px;border-left:8px solid var(--c)}
-.pick label{font:700 14px Barlow,system-ui,sans-serif;color:var(--c);white-space:nowrap}
-.pick select{flex:1;height:44px;border:0;background:transparent;font:700 22px "Barlow Condensed",Barlow,system-ui,sans-serif;padding:0 4px}
-.pick select option,.pick select optgroup{font:16px Barlow,system-ui,sans-serif;color:#111;background:#fff}
-.q{font:700 13px Barlow,system-ui,sans-serif;padding:3px 9px;border-radius:99px;color:#fff;white-space:nowrap}
+.pick label{font:700 14px var(--bf);color:var(--c);white-space:nowrap;filter:brightness(.85)}
+.pick select{flex:1;height:44px;border:0;background:transparent;font:700 22px var(--cf);padding:0 4px}
+.pick select option,.pick select optgroup{font:16px var(--bf);color:#111;background:#fff}
+.q{font:700 13px var(--bf);padding:3px 9px;border-radius:99px;color:#fff;white-space:nowrap}
 .q.major{background:var(--maj)}.q.minor{background:var(--min)}.q.dim{background:var(--dim)}
 .swap{width:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:22px}
 .scroller{overflow-x:auto;padding:6px 0 4px;margin:0 calc(-1*max(4vw,14px));padding-inline:max(4vw,14px)}
 .neck{position:relative;min-width:880px;container-type:inline-size;aspect-ratio:1200/292}
 .neck>#svgbox,.neck>#layer{position:absolute;inset:0}
-#svgbox svg{width:100%;height:100%;display:block;color:var(--mut);transition:opacity .3s}
+#svgbox svg{width:100%;height:100%;display:block;color:var(--mut)}
 #layer{--d:2.45cqw}
-.win{position:absolute;top:2.2%;height:84%;border-radius:10px;border:2px solid color-mix(in srgb,var(--p) 80%,transparent);background:color-mix(in srgb,var(--p) 12%,transparent);transition:left .55s cubic-bezier(.6,0,.2,1),width .55s cubic-bezier(.6,0,.2,1),opacity .3s;pointer-events:none}
-.dot{position:absolute;width:var(--d);height:var(--d);translate:-50% -50%;transition:left .55s cubic-bezier(.6,0,.2,1),top .55s cubic-bezier(.6,0,.2,1),opacity .35s,scale .35s;z-index:2}
+.win{position:absolute;top:2.2%;height:84%;border-radius:10px;border:2px solid color-mix(in srgb,var(--p) 80%,transparent);background:color-mix(in srgb,var(--p) 12%,transparent);transition:left var(--dur) cubic-bezier(.6,0,.2,1),width var(--dur) cubic-bezier(.6,0,.2,1),opacity .3s;pointer-events:none}
+.dot{position:absolute;width:var(--d);height:var(--d);translate:-50% -50%;transition:left var(--dur) cubic-bezier(.6,0,.2,1),top var(--dur) cubic-bezier(.6,0,.2,1),opacity .35s,scale .35s;z-index:2}
 .dot.in,.dot.out{opacity:0;scale:.3}
 .dot i{position:absolute;inset:0;border-radius:50%;transition:border-radius .3s,rotate .3s,background .3s,box-shadow .3s,inset .3s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
-.dot b{position:relative;display:grid;place-items:center;height:100%;font:700 calc(var(--d)*.42)/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.dot b{position:relative;display:grid;place-items:center;height:100%;font:700 calc(var(--d)*.42)/1 var(--cf);white-space:nowrap}
 .dot.tonic{z-index:3}
 .dot.tonic i{border-radius:24%;outline:calc(var(--d)*.08) solid var(--ring);outline-offset:calc(var(--d)*.06)}
 .dot.rel i{border-radius:14%;rotate:45deg;inset:7%}
@@ -63,32 +72,32 @@ button{cursor:pointer}
 [data-ov=rings] .both i{background:var(--p);box-shadow:0 0 0 calc(var(--d)*.12) var(--s)}[data-ov=rings] .both b{color:var(--pt)}
 [data-ov=split] .p i{background:var(--p)}[data-ov=split] .p b{color:var(--pt)}
 [data-ov=split] .s i{background:var(--s)}[data-ov=split] .s b{color:var(--st)}
-[data-ov=split] .both i{background:linear-gradient(90deg,var(--p) 50%,var(--s) 50%)}[data-ov=split] .both b{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+[data-ov=split] .both i{background:linear-gradient(90deg,var(--p) 50%,var(--s) 50%)}[data-ov=split] .both b{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75)}
 [data-ov=ghost] .p i,[data-ov=ghost] .both i{background:var(--p)}[data-ov=ghost] .p b,[data-ov=ghost] .both b{color:var(--pt)}
 [data-ov=ghost] .both i::after{content:"";position:absolute;right:-10%;top:-10%;width:36%;height:36%;border-radius:50%;background:var(--s);box-shadow:0 0 0 2px var(--hole)}
 [data-ov=ghost] .s{opacity:.85}[data-ov=ghost] .s:not(.in):not(.out){scale:.9}
 [data-ov=ghost] .s i{background:var(--hole);border:2px dashed var(--s)}[data-ov=ghost] .s b{color:var(--s)}
 .ctrls{display:flex;flex-wrap:wrap;gap:14px 26px;margin-top:14px;align-items:flex-start}
 .grp{display:flex;flex-direction:column;gap:6px}
-.grp>span{font:600 14px Barlow,system-ui,sans-serif;color:var(--mut)}
+.grp>span{font:600 14px var(--bf);color:var(--mut)}
 .seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
 .seg button{min-width:44px;height:40px;border:0;border-radius:9px;background:transparent;padding:0 12px;font-weight:600;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .sw{display:flex;align-items:center;gap:8px}
 .sw i{width:38px;height:24px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;gap:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
 .sw i u{width:10px;height:10px;border-radius:50%;display:block}
-.tg{display:flex;gap:8px;align-items:center;height:48px;cursor:pointer;font-weight:600}
-.tg input{width:20px;height:20px;accent-color:var(--ink)}
-.status{font:600 15px Barlow,system-ui,sans-serif;color:var(--mut);margin-top:10px;min-height:22px}
+.tg{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+.tg input{width:20px;height:20px;accent-color:var(--P)}
+.status{font:600 15px var(--bf);color:var(--mut);margin-top:10px;min-height:22px}
 .info{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;padding-top:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.strip{display:grid;grid-template-columns:76px repeat(12,minmax(0,1fr));gap:3px;font:700 15px "Barlow Condensed",system-ui,sans-serif;text-align:center;margin:6px 0 14px}
+.strip{display:grid;grid-template-columns:76px repeat(12,minmax(0,1fr));gap:3px;font:700 15px var(--cf);text-align:center;margin:6px 0 14px}
 .strip>div{min-height:34px;display:grid;place-items:center;border-radius:6px}
 .strip .h{color:var(--mut);font-weight:600;min-height:22px}
-.strip .lab{justify-items:start;font:600 14px Barlow,system-ui,sans-serif;color:var(--mut)}
+.strip .lab{justify-items:start;font:600 14px var(--bf);color:var(--mut);text-align:left}
 .strip .e{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.strip .fp{background:var(--P);color:#fff}.strip .fs{background:var(--S);color:#fff}
-.strip .nn{min-height:20px;color:var(--ink);font-weight:600}
+.strip .fp{background:var(--P);color:var(--Pt)}.strip .fs{background:var(--S);color:var(--St)}
+.strip .nn{min-height:20px;font-weight:600}
 .facts{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .facts li{padding-left:16px;position:relative}
 .facts li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--c,var(--mut))}
@@ -96,21 +105,51 @@ button{cursor:pointer}
 .leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px;margin:6px 0 0;font-size:15px}
 .leg div{display:flex;gap:10px;align-items:center}
 .lg{position:relative;width:26px;height:26px;flex:none;--d:26px}
-.lg i{position:absolute;inset:0;border-radius:50%}
-.pdf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.go{height:50px;border-radius:12px;border:0;background:var(--P);color:#fff;font:700 18px "Barlow Condensed",system-ui,sans-serif;padding:0 20px;letter-spacing:.01em}
+.go{height:50px;border-radius:12px;border:0;background:var(--P);color:var(--Pt);font:700 18px var(--cf);padding:0 20px}
 .go:disabled{opacity:.6;cursor:wait}
 .msg{color:var(--mut);font-size:15px;margin:10px 0 0;min-height:22px}
 .kbd{color:var(--mut);font-size:14px;margin-top:6px}
-@media(max-width:860px){.info{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.scales{grid-template-columns:minmax(0,1fr)}.swap{height:44px;width:100%}.strip{grid-template-columns:54px repeat(12,minmax(0,1fr));font-size:12px}.strip .lab{font-size:11px}}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:50;display:none;background:var(--shade)}
+.ov.open{display:block}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--card);border-left:1px solid var(--line);overflow-y:auto;padding:20px 22px 40px;box-shadow:-10px 0 40px rgba(0,0,0,.25)}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.pals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pal{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-weight:600;font-size:14px;min-height:64px}
+.pal[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.pal span{display:flex;gap:4px}.pal u{width:20px;height:20px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.cpk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.cpk label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
+.cpk input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:3px}
+.note{color:var(--mut);font-size:14px;margin:8px 0 0}
+.pv{position:absolute;inset:clamp(0px,2vw,24px);background:var(--bg);border-radius:clamp(0px,1.4vw,16px);display:grid;grid-template-columns:330px minmax(0,1fr);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.pvside{background:var(--card);border-right:1px solid var(--line);overflow-y:auto;padding:20px 20px 30px;display:flex;flex-direction:column;gap:4px}
+.pvside h3:first-of-type{margin-top:12px}
+.pvmain{overflow-y:auto;padding:24px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.pg{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.pg canvas{display:block;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18);border-radius:2px}
+.sclist{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;padding:4px 12px}
+.sclist .tg{min-height:38px;font-weight:500}
+.lnk{border:0;background:none;color:var(--S);font-weight:700;padding:6px 4px;min-height:36px}
+.pvfoot{position:sticky;bottom:-30px;background:var(--card);padding:14px 0 0;margin-top:auto}
+@media(max-width:860px){.info{grid-template-columns:minmax(0,1fr)}.pv{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.pvside{max-height:44vh;border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:600px){.scales{grid-template-columns:minmax(0,1fr)}.swap{height:44px;width:100%}.strip{grid-template-columns:54px repeat(12,minmax(0,1fr));font-size:12px}.strip .lab{font-size:11px}.tag{display:none}.bb .t{display:none}}
 @media(prefers-reduced-motion:reduce){.dot,.win,.k{transition:none}}
 </style>
 </head>
 <body>
+<div class="brandbar">
+  <a class="logo" href="#" aria-label="FretAtlas home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="var(--P)"/><path d="M7 13H33M7 20H33M7 27H33" stroke="var(--Pt)" stroke-width="1.7" opacity=".9"/><path d="M15 7V33M25 7V33" stroke="var(--Pt)" stroke-width="2.6" opacity=".45"/><circle cx="20" cy="13" r="4.3" fill="var(--Pt)"/><circle cx="29.5" cy="27" r="4.3" fill="var(--S)" stroke="var(--Pt)" stroke-width="1.6"/></svg><span class="wm">Fret<span>Atlas</span></span></a>
+  <span class="tag">Scale overlay trainer</span>
+  <span class="gap"></span>
+  <button class="bb acc" id="openPrint"><span aria-hidden="true">⎙</span><span class="t">Print &amp; PDF</span></button>
+  <button class="bb" id="openSet" aria-label="Settings"><span aria-hidden="true">⚙</span><span class="t">Settings</span></button>
+</div>
+
 <header class="band top"><div class="wrap">
-  <h1 id="title">A <span class="p">minor pentatonic</span> <span class="s">+ Dorian</span></h1>
-  <p class="sub" id="subtitle">Pick a key, then layer a second scale over the pentatonic to see exactly which notes it adds.</p>
+  <h1 id="title">A minor pentatonic</h1>
+  <p class="sub" id="subtitle"></p>
   <div class="keys" id="keys" role="group" aria-label="Key"></div>
 </div></header>
 
@@ -125,11 +164,10 @@ button{cursor:pointer}
   <div class="ctrls">
     <div class="grp"><span>Position</span><div class="seg" id="segPos"></div></div>
     <div class="grp"><span>Labels</span><div class="seg" id="segLab"></div></div>
-    <div class="grp"><span>Board design</span><div class="seg" id="segTheme"></div></div>
     <div class="grp"><span>Overlay design</span><div class="seg" id="segOv"></div></div>
     <div class="grp"><span>Show</span><div style="display:flex;gap:16px"><label class="tg"><input type="checkbox" id="tgP" checked>Primary</label><label class="tg"><input type="checkbox" id="tgS" checked>Secondary</label></div></div>
   </div>
-  <p class="kbd">Keys: ← → change key · 0–7 pick a position · Space plays the key cycle</p>
+  <p class="kbd">Keys: ← → change key · 0–7 pick a position · Space plays the key cycle · P opens print preview</p>
 </div></main>
 
 <section class="band" style="padding-top:0"><div class="wrap info">
@@ -142,26 +180,59 @@ button{cursor:pointer}
   <div class="card">
     <h2>Reading the board</h2>
     <div class="leg" id="legend"></div>
-    <h2 style="margin-top:22px">Print & practice pack</h2>
-    <p style="margin:0">One PDF for the current key: the primary scale with its positions, a scale DNA chart, then one page per scale laid over the primary, each with full-neck and position views. It uses your current label setting, so set Labels to Off to get blank quiz sheets.</p>
-    <div class="pdf">
-      <button class="go" id="pdfBtn">Download PDF for A</button>
-      <div class="seg" id="segPaper"></div>
-    </div>
-    <p class="msg" id="pdfMsg"></p>
+    <h2 style="margin-top:22px">Print &amp; practice</h2>
+    <p style="margin:0">Preview and download a PDF for the current key. Choose the full-colour atlas, or black-and-white rows with one scale per row on a plain fretboard.</p>
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="go" id="openPrint2">Open print preview</button></div>
   </div>
 </div></section>
 
+<!-- Settings drawer -->
+<div class="ov" id="setOv" aria-hidden="true"><div class="drawer" role="dialog" aria-modal="true" aria-labelledby="setH">
+  <div class="dh"><h2 id="setH" style="margin:0">Settings</h2><button class="x" data-close aria-label="Close settings">✕</button></div>
+  <h3>App theme</h3><div class="seg" id="segApp"></div>
+  <h3>Board finish</h3><div class="seg" id="segTheme"></div>
+  <h3>Note colours</h3>
+  <div class="pals" id="pals"></div>
+  <div class="cpk">
+    <label>Primary<input type="color" id="cP"></label>
+    <label>Secondary<input type="color" id="cS"></label>
+    <label>Root ring<input type="color" id="cR"></label>
+  </div>
+  <p class="note">The primary colour also becomes the FretAtlas accent across the app and in the colour PDF. Text on each dot switches between dark and light automatically.</p>
+  <h3>Overlay design</h3><div class="seg" id="segOv2"></div>
+  <h3>Frets shown</h3><div class="seg" id="segFrets"></div>
+  <h3>Key-change animation</h3><div class="seg" id="segAnim"></div>
+  <h3>Reset</h3><button class="bb" id="reset">Restore default settings</button>
+</div></div>
+
+<!-- Print preview -->
+<div class="ov" id="pvOv" aria-hidden="true"><div class="pv" role="dialog" aria-modal="true" aria-labelledby="pvH">
+  <div class="pvside">
+    <div class="dh"><h2 id="pvH" style="margin:0">Print preview</h2><button class="x" data-close aria-label="Close preview">✕</button></div>
+    <div class="note" id="pvKey" style="margin:0"></div>
+    <h3>Style</h3><div class="seg" id="pvPack"></div>
+    <h3>Paper</h3><div class="seg" id="pvPaper"></div>
+    <div id="pvRowsBox"><h3>Rows per page</h3><div class="seg" id="pvRows"></div>
+      <label class="tg"><input type="checkbox" id="pvOverlay">Mark notes shared with the primary</label></div>
+    <h3>Labels</h3><div class="seg" id="pvLab"></div>
+    <h3>Scales</h3>
+    <div style="display:flex;gap:6px"><button class="lnk" id="pvAll">Select all</button><button class="lnk" id="pvNone">Primary only</button></div>
+    <div class="sclist" id="pvScales"></div>
+    <div class="pvfoot"><button class="go" id="pdfBtn" style="width:100%">Download PDF</button><p class="msg" id="pdfMsg"></p></div>
+  </div>
+  <div class="pvmain" id="pvPages"></div>
+</div></div>
+
 <script>
 {
-const MAXF=17, W=1200, H=292, NUT=74, END=1188, CY=128, GAP=40;
-const OPEN=[4,11,7,2,9,4];           // string pitch classes, high e (top) to low E (bottom)
-const OPENLOW=[0,5,10,15,19,24];     // semitones above low E, low E first
+const W=1200,H=292,NUT=74,END=1188,CY=128,GAP=40;
+let MAXF=17;
+const OPEN=[4,11,7,2,9,4], OPENLOW=[0,5,10,15,19,24];
 const KEYS=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const KEYASC=['C','Csharp','D','Eflat','E','F','Fsharp','G','Aflat','A','Bflat','B'];
-const KEYLET=[0,0,1,2,2,3,3,4,5,5,6,6], LET='CDEFGAB', NAT=[0,2,4,5,7,9,11];
+const KEYLET=[0,0,1,2,2,3,3,4,5,5,6,6],LET='CDEFGAB',NAT=[0,2,4,5,7,9,11];
 const GEN=['R','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
-const INL=[3,5,7,9,12,15,17];
+const INL=[3,5,7,9,12,15,17,19,21,24];
 const SCALES=[
  {id:'minpent',g:'Pentatonic & blues',n:'Minor Pentatonic',iv:[0,3,5,7,10],lb:['R','b3','4','5','b7'],q:'minor',rel:[3,'Rel. major'],tip:'The five-note backbone of rock and blues. Its five box shapes are the map every other scale hangs on.'},
  {id:'majpent',g:'Pentatonic & blues',n:'Major Pentatonic',iv:[0,2,4,7,9],lb:['R','2','3','5','6'],q:'major',rel:[9,'Rel. minor'],tip:'Same five shapes as the minor pentatonic, starting three frets lower: its relative minor sits on the 6.'},
@@ -181,23 +252,35 @@ const SCALES=[
 const SC=Object.fromEntries(SCALES.map(s=>[s.id,s]));
 const QN={major:'Major',minor:'Minor',dim:'Diminished'};
 const THEMES={
- rosewood:{n:'Rosewood',wood:['#5a3322','#432619','#2f1a11'],head:'#24150e',grain:[18,8,4],go:.55,inlay:['#fffaf0','#d9d2c4'],fret:['#7d8287','#f2f4f5','#8d9297'],str:'#e1e4e6',wound:'#c9b384',bind:null,p:'#ff7043',pt:'#2a0f05',s:'#3fd6df',st:'#042a2e',hole:'rgba(22,11,6,.85)',ring:'#fff3e0'},
- maple:{n:'Maple',wood:['#f0d29c','#e5bd7c','#d8aa64'],head:'#c9955a',grain:[120,72,24],go:.35,inlay:['#2a2420','#0f0c0a'],fret:['#7f858a','#f6f7f8','#8b9196'],str:'#6f7378',wound:'#7d6440',bind:null,p:'#d9441f',pt:'#fff',s:'#0b7f93',st:'#fff',hole:'rgba(255,249,238,.94)',ring:'#1b1410'},
- ebony:{n:'Ebony',wood:['#24211f','#181615','#0e0d0c'],head:'#0a0909',grain:[90,84,78],go:.18,inlay:['#e6fff8','#6d969c'],fret:['#80868b','#ffffff','#8f959a'],str:'#eceef0',wound:'#d7d0c0',bind:'#eee6d6',p:'#ff9a3d',pt:'#2a1300',s:'#52e0c4',st:'#03291f',hole:'rgba(10,10,10,.86)',ring:'#ffffff'}
+ rosewood:{n:'Rosewood',wood:['#5a3322','#432619','#2f1a11'],head:'#24150e',grain:[18,8,4],go:.55,inlay:['#fffaf0','#d9d2c4'],fret:['#7d8287','#f2f4f5','#8d9297'],str:'#e1e4e6',wound:'#c9b384',bind:null,p:'#ff7043',s:'#3fd6df',hole:'rgba(22,11,6,.85)',ring:'#fff3e0'},
+ maple:{n:'Maple',wood:['#f0d29c','#e5bd7c','#d8aa64'],head:'#c9955a',grain:[120,72,24],go:.35,inlay:['#2a2420','#0f0c0a'],fret:['#7f858a','#f6f7f8','#8b9196'],str:'#6f7378',wound:'#7d6440',bind:null,p:'#d9441f',s:'#0b7f93',hole:'rgba(255,249,238,.94)',ring:'#1b1410'},
+ ebony:{n:'Ebony',wood:['#24211f','#181615','#0e0d0c'],head:'#0a0909',grain:[90,84,78],go:.18,inlay:['#e6fff8','#6d969c'],fret:['#80868b','#ffffff','#8f959a'],str:'#eceef0',wound:'#d7d0c0',bind:'#eee6d6',p:'#ff9a3d',s:'#52e0c4',hole:'rgba(10,10,10,.86)',ring:'#ffffff'}
 };
+const PALS={match:{n:'Match board'},fretatlas:{n:'FretAtlas',p:'#ff6b35',s:'#1fb5c4',ring:'#fff4e6'},classic:{n:'Classic',p:'#e63946',s:'#3d7bf5',ring:'#ffffff'},sunset:{n:'Sunset',p:'#ffa21f',s:'#e0417a',ring:'#fff7e8'},reef:{n:'Reef',p:'#ffd23f',s:'#2ec4a6',ring:'#ffffff'},mono:{n:'Mono',p:'#f1f1f1',s:'#8c8c8c',ring:'#ffffff'}};
 const OVS={rings:'Rings',split:'Split',ghost:'Ghost'};
 const LABS={iv:'Intervals',note:'Notes',off:'Off'};
 const ORDERS={chrom:['Chromatic',1],fourths:['Fourths',5],fifths:['Fifths',7]};
+const DEF={rootPos:9,prim:'minpent',sec:'dorian',labels:'iv',pos:0,theme:'rosewood',ov:'rings',showP:true,showS:true,order:'fourths',speed:3,app:'auto',pal:'match',cp:{p:'#ff6b35',s:'#1fb5c4',ring:'#fff4e6'},frets:17,anim:'smooth',pdf:{pack:'color',paper:'letter',rows:4,labels:'iv',overlay:true,scales:SCALES.map(s=>s.id)}};
 const mod=(a,n)=>((a%n)+n)%n;
 const pretty=s=>s.replace(/b(?=\d)/g,'♭').replace(/#/g,'♯');
 const asc=s=>s.replace(/𝄪/g,'x').replace(/𝄫/g,'bb').replace(/♯/g,'#').replace(/♭/g,'b');
 const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const rgb=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const lum=h=>{const c=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const onC=h=>lum(h)>.42?'#1a1410':'#ffffff';
+const hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const deepTo=(h,t)=>{let c=rgb(h);for(let i=0;i<30&&lum(hex(c))>t;i++)c=c.map(v=>v*.9);return hex(c)};
+const deep=h=>deepTo(h,.2);
+const isDark=()=>st.app==='dark'||(st.app!=='light'&&(document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)));
 
-let st={rootPos:9,prim:'minpent',sec:'dorian',labels:'iv',pos:0,theme:'rosewood',ov:'rings',showP:true,showS:true,order:'fourths',speed:3,paper:'letter'};
-try{const sv=JSON.parse(localStorage.getItem('fsa1')||'null');if(sv)Object.assign(st,sv)}catch(e){}
-if(!SC[st.prim])st.prim='minpent';if(st.sec!=='none'&&!SC[st.sec])st.sec='dorian';if(!THEMES[st.theme])st.theme='rosewood';
-const save=()=>{try{localStorage.setItem('fsa1',JSON.stringify(st))}catch(e){}};
+let st=clone(DEF);
+try{const sv=JSON.parse(localStorage.getItem('fretatlas2')||'null');if(sv){Object.assign(st,sv);st.pdf=Object.assign(clone(DEF.pdf),sv.pdf||{});st.cp=Object.assign(clone(DEF.cp),sv.cp||{})}}catch(e){}
+if(!SC[st.prim])st.prim='minpent';if(st.sec!=='none'&&!SC[st.sec])st.sec='dorian';if(!THEMES[st.theme])st.theme='rosewood';if(!PALS[st.pal]&&st.pal!=='custom')st.pal='match';
+MAXF=st.frets;
+const save=()=>{try{localStorage.setItem('fretatlas2',JSON.stringify(st))}catch(e){}};
 const root=()=>mod(st.rootPos,12);
+function colors(){const t=THEMES[st.theme],c=st.pal==='match'?{p:t.p,s:t.s,ring:t.ring}:st.pal==='custom'?st.cp:PALS[st.pal];return{p:c.p,s:c.s,ring:c.ring||t.ring,hole:t.hole}}
 
 function spell(P,r){const m=new Map();P.iv.forEach((iv,i)=>{const lb=P.lb[i],deg=lb==='R'?1:+lb.replace(/\D/g,''),li=(KEYLET[r]+deg-1)%7,pc=(r+iv)%12,acc=mod(pc-NAT[li]+6,12)-6;m.set(iv,Math.abs(acc)>2?KEYS[pc]:LET[li]+['𝄫','♭','','♯','𝄪'][acc+2])});return m}
 const labMap=P=>new Map(P.iv.map((v,i)=>[v,P.lb[i]]));
@@ -205,7 +288,7 @@ function boxes(P,r){
   const B=P.base?SC[P.base]:P,iv=B.iv,n=iv.length,nps=n===5?2:3,low=mod(r-4,12),out=[];
   for(let i=0;i<n;i++){let lo=99,hi=-99;
     for(let s=0;s<6;s++)for(let j=0;j<nps;j++){const k=i+s*nps+j,f=low+iv[k%n]+12*Math.floor(k/n)-OPENLOW[s];lo=Math.min(lo,f);hi=Math.max(hi,f)}
-    let sh=lo<0?12:(hi>MAXF&&lo-12>=0?-12:0);out.push({lo:lo+sh,hi:Math.min(hi+sh,MAXF)})}
+    const sh=lo<0?12:(hi>MAXF&&lo-12>=0?-12:0);out.push({lo:Math.min(lo+sh,MAXF),hi:Math.min(hi+sh,MAXF)})}
   return out}
 function collect(P,S,r,lo,hi,o){
   const pm=labMap(P),sm=S?labMap(S):null,ps=spell(P,r),ss=S?spell(S,r):null,out=[];
@@ -220,7 +303,7 @@ function collect(P,S,r,lo,hi,o){
   return out}
 
 /* ---------- board drawing ---------- */
-const T=1-2**(-(MAXF+.75)/15);
+let T=1;const setT=()=>{T=1-2**(-(MAXF+.75)/15)};setT();
 const fx=n=>NUT+(END-NUT)*(1-2**(-n/15))/T;
 const spread=x=>.9+.1*Math.min(1,Math.max(0,(x-NUT)/(END-NUT)));
 const noteX=f=>f===0?NUT-36:fx(f-1)*.44+fx(f)*.56;
@@ -231,8 +314,8 @@ function boardSVG(t){
   const poly=`${NUT-6},${CY-e0} ${END+12},${CY-e1} ${END+12},${CY+e1} ${NUT-6},${CY+e0}`;
   let frets='',inl='',strs='',nums='';
   for(let n=1;n<=MAXF;n++){const x=fx(n),e=edge(x);frets+=`<rect x="${x-1}" y="${CY-e}" width="4" height="${2*e}" fill="rgba(0,0,0,.35)"/><rect x="${x-2.6}" y="${CY-e}" width="5.2" height="${2*e}" fill="url(#fw)"/>`;
-    const m=(fx(n-1)+x)/2;nums+=`<text x="${m}" y="${H-8}" text-anchor="middle" font-size="${INL.includes(n)?17:14}" font-weight="${INL.includes(n)?700:500}" fill="currentColor" font-family="Barlow Condensed,Barlow,sans-serif">${n}</text>`;
-    if(INL.includes(n)){const ys=n===12?[CY-GAP*spread(m),CY+GAP*spread(m)]:[CY];ys.forEach(y=>inl+=`<circle cx="${m}" cy="${y}" r="8.5" fill="url(#pearl)"/>`)}}
+    const m=(fx(n-1)+x)/2,big=INL.includes(n);nums+=`<text x="${m}" y="${H-8}" text-anchor="middle" font-size="${big?17:14}" font-weight="${big?700:500}" fill="currentColor" font-family="Barlow Condensed,Barlow,sans-serif">${n}</text>`;
+    if(big){const ys=n%12===0?[CY-GAP*spread(m),CY+GAP*spread(m)]:[CY];ys.forEach(y=>inl+=`<circle cx="${m}" cy="${y}" r="${Math.min(8.5,(x-fx(n-1))*.2)}" fill="url(#pearl)"/>`)}}
   const sw=[1.3,1.7,2.3,3,3.7,4.5];
   for(let s=0;s<6;s++){const y0=sy(s,NUT),y1=sy(s,END+12),d=`M0 ${y0} L${NUT} ${y0} L${END+12} ${y1}`;
     strs+=`<path d="${d}" transform="translate(1.5 3.2)" stroke="rgba(0,0,0,.38)" stroke-width="${sw[s]}" fill="none"/><path d="${d}" stroke="${s>2?t.wound:t.str}" stroke-width="${sw[s]}" fill="none"/>`;
@@ -256,21 +339,42 @@ ${strs}${nums}</svg>`}
 /* ---------- UI build ---------- */
 const keysEl=$('keys');
 keysEl.innerHTML=`<button class="k nav" id="prev" aria-label="Previous key">‹</button>`+KEYS.map((k,i)=>`<button class="k" data-k="${i}">${k}</button>`).join('')+`<button class="k nav" id="next" aria-label="Next key">›</button><span class="gap"></span><button class="k play" id="play" aria-pressed="false">▶ Cycle</button><select class="mini" id="order" aria-label="Cycle order">${Object.entries(ORDERS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select><select class="mini" id="speed" aria-label="Seconds per key">${[2,3,5,8].map(s=>`<option value="${s}">${s} s per key</option>`).join('')}</select>`;
-const opts=sel=>{let h='',g='';for(const s of SCALES){if(s.g!==g){if(g)h+='</optgroup>';g=s.g;h+=`<optgroup label="${g}">`}h+=`<option value="${s.id}">${s.n}</option>`}return h+'</optgroup>'};
+const opts=()=>{let h='',g='';for(const s of SCALES){if(s.g!==g){if(g)h+='</optgroup>';g=s.g;h+=`<optgroup label="${g}">`}h+=`<option value="${s.id}">${s.n}</option>`}return h+'</optgroup>'};
 $('selP').innerHTML=opts();$('selS').innerHTML='<option value="none">None</option>'+opts();
-const seg=(el,items,key,fmt)=>{el.innerHTML=Object.entries(items).map(([k,v])=>`<button data-v="${k}" aria-pressed="false">${fmt?fmt(k,v):v}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;let v=b.dataset.v;if(key==='pos')v=+v;st[key]=v;update()}};
-seg($('segLab'),LABS,'labels');
-seg($('segOv'),OVS,'ov');
-seg($('segPaper'),{letter:'Letter',a4:'A4'},'paper');
-seg($('segTheme'),Object.fromEntries(Object.entries(THEMES).map(([k,t])=>[k,t.n])),'theme',(k,v)=>{const t=THEMES[k];return `<span class="sw"><i style="background:linear-gradient(${t.wood[0]},${t.wood[2]})"><u style="background:${t.p}"></u><u style="background:${t.s}"></u></i>${v}</span>`});
+// seg(el, items, getter, setter, fmt)
+const segs=[];
+function seg(el,items,get,set,fmt){el.innerHTML=Object.entries(items).map(([k,v])=>`<button data-v="${k}" aria-pressed="false">${fmt?fmt(k,v):v}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);update()};segs.push([el,get])}
+const S_=k=>[()=>String(st[k]),v=>{st[k]=v}];
+seg($('segLab'),LABS,...S_('labels'));
+seg($('segOv'),OVS,...S_('ov'));seg($('segOv2'),OVS,...S_('ov'));
+seg($('segApp'),{auto:'Auto',light:'Light',dark:'Dark'},...S_('app'));
+seg($('segAnim'),{smooth:'Smooth',fast:'Fast',off:'Off'},...S_('anim'));
+seg($('segFrets'),{12:'12',15:'15',17:'17',21:'21',24:'24'},()=>String(st.frets),v=>{st.frets=+v;MAXF=+v;setT();curBoard=null;st.pos=0});
+seg($('segTheme'),Object.fromEntries(Object.entries(THEMES).map(([k,t])=>[k,t.n])),()=>st.theme,v=>{st.theme=v},(k,v)=>{const t=THEMES[k];return `<span class="sw"><i style="background:linear-gradient(${t.wood[0]},${t.wood[2]})"><u style="background:${t.p}"></u><u style="background:${t.s}"></u></i>${v}</span>`});
+const P_=k=>[()=>String(st.pdf[k]),v=>{st.pdf[k]=k==='rows'?+v:v;queuePreview()}];
+seg($('pvPack'),{color:'Colour atlas',bw:'B&W rows'},...P_('pack'));
+seg($('pvPaper'),{letter:'Letter',a4:'A4'},...P_('paper'));
+seg($('pvRows'),{3:'3',4:'4',5:'5',6:'6'},...P_('rows'));
+seg($('pvLab'),{iv:'Intervals',note:'Notes',off:'Blank'},...P_('labels'));
+function renderPals(){const t=THEMES[st.theme];$('pals').innerHTML=Object.entries(PALS).map(([k,p])=>{const c=k==='match'?t:p;return `<button class="pal" data-p="${k}" aria-pressed="${st.pal===k}"><span><u style="background:${c.p}"></u><u style="background:${c.s}"></u></span>${p.n}</button>`}).join('')+`<button class="pal" data-p="custom" aria-pressed="${st.pal==='custom'}"><span><u style="background:${st.cp.p}"></u><u style="background:${st.cp.s}"></u></span>Custom</button>`}
+$('pals').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;if(k!=='custom'&&k!=='match')st.cp=clone({p:PALS[k].p,s:PALS[k].s,ring:PALS[k].ring});if(k==='match'){const t=THEMES[st.theme];st.cp={p:t.p,s:t.s,ring:t.ring}}st.pal=k;update()};
+for(const[id,k]of[['cP','p'],['cS','s'],['cR','ring']])$(id).oninput=e=>{if(st.pal!=='custom'){st.cp=clone(colors());st.pal='custom'}st.cp[k]=e.target.value;update()};
+$('reset').onclick=()=>{const keep={rootPos:st.rootPos,prim:st.prim,sec:st.sec};st=Object.assign(clone(DEF),keep);MAXF=st.frets;setT();curBoard=null;update()};
 
 const neck=$('neck'),layer=$('layer'),win=$('win'),dots=new Map();
-let curTheme=null;
+let curBoard=null;
+function applyColors(){
+  const c=colors(),rs=document.documentElement.style;
+  for(const[k,v]of[['p',c.p],['pt',onC(c.p)],['s',c.s],['st',onC(c.s)],['hole',c.hole],['ring',c.ring]])neck.style.setProperty('--'+k,v);
+  if(st.app==='auto')delete document.documentElement.dataset.app;else document.documentElement.dataset.app=st.app;
+  const dk=isDark(),acP=dk?c.p:deepTo(c.p,.24),acS=dk?c.s:deepTo(c.s,.2);
+  rs.setProperty('--P',acP);rs.setProperty('--S',acS);rs.setProperty('--Pt',onC(acP));rs.setProperty('--St',onC(acS));
+  rs.setProperty('--dur',{smooth:'.55s',fast:'.22s',off:'0s'}[st.anim]);
+  $('cP').value=c.p;$('cS').value=c.s;$('cR').value=c.ring}
 function drawBoard(){
-  const t=THEMES[st.theme];
-  if(curTheme!==st.theme){$('svgbox').innerHTML=boardSVG(t);curTheme=st.theme}
+  const key=st.theme+MAXF;
+  if(curBoard!==key){$('svgbox').innerHTML=boardSVG(THEMES[st.theme]);curBoard=key;for(const el of dots.values())el.remove();dots.clear()}
   neck.dataset.ov=st.ov;
-  for(const k of['p','pt','s','st','hole','ring'])neck.style.setProperty('--'+k,t[k]);
   const r=root(),P=SC[st.prim],S=st.sec==='none'?null:SC[st.sec];
   let lo=0,hi=MAXF;
   if(st.pos>0){const bx=boxes(P,r)[st.pos-1];if(bx){lo=bx.lo;hi=bx.hi}}
@@ -286,7 +390,7 @@ function drawBoard(){
     seen.add(id)}
   for(const[id,el]of dots)if(!seen.has(id)){dots.delete(id);el.classList.add('out');setTimeout(()=>el.remove(),420)}
   if(st.pos>0){const l=lo===0?0:fx(lo-1),rr=fx(hi);win.style.left=((l-4)/W*100)+'%';win.style.width=((rr-l+8)/W*100)+'%';win.style.opacity=1}else win.style.opacity=0;
-  return {lo,hi}}
+  return{lo,hi}}
 
 function strip(P,S,r){
   const pm=labMap(P),sm=S?labMap(S):null,ps=spell(P,r),ss=S?spell(S,r):null;
@@ -295,17 +399,16 @@ function strip(P,S,r){
   if(S)h+=`<div class="lab">${S.n.replace(/ \(.*/,'')}</div>`+GEN.map((g,iv)=>`<div class="${sm.has(iv)?'fs':'e'}">${sm.has(iv)?'●':''}</div>`).join('');
   h+=`<div class="lab">Note</div>`+GEN.map((g,iv)=>`<div class="nn">${ps.get(iv)||ss?.get(iv)||''}</div>`).join('');
   return h}
-
 function legend(){
-  const t=THEMES[st.theme],sty=`--p:${t.p};--pt:${t.pt};--s:${t.s};--st:${t.st};--hole:${t.hole};--ring:${t.ring}`;
+  const c=colors(),sty=`--p:${c.p};--pt:${onC(c.p)};--s:${c.s};--st:${onC(c.s)};--hole:${c.hole};--ring:${c.ring}`;
   const it=(cls,txt)=>`<div><span class="lg dot ${cls}" style="translate:0 0;position:relative;${sty}"><i></i></span>${txt}</div>`;
   $('legend').dataset.ov=st.ov;
-  $('legend').innerHTML=it('p','Primary only')+it('s','Secondary only')+it('both','In both scales')+it('p tonic','Tonic (root)')+it('p rel','Relative / parent root');
-}
+  $('legend').innerHTML=it('p','Primary only')+it('s','Secondary only')+it('both','In both scales')+it('p tonic','Tonic (root)')+it('p rel','Relative / parent root')}
 
 let timer=null;
 function setKey(pc){const d=mod(pc-root()+6,12)-6;st.rootPos+=d;if(Math.abs(st.rootPos)>48)st.rootPos=pc;update()}
 function update(){
+  applyColors();
   const r=root(),P=SC[st.prim],S=st.sec==='none'?null:SC[st.sec],ps=spell(P,r);
   const nPos=boxes(P,r).length;if(st.pos>nPos)st.pos=0;
   keysEl.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===r));
@@ -314,11 +417,12 @@ function update(){
   $('qS').className='q '+(S?S.q:'');$('qS').textContent=S?QN[S.q]:'';$('qS').style.display=S?'':'none';
   $('segPos').innerHTML=['All',...Array.from({length:nPos},(_,i)=>i+1)].map((v,i)=>`<button data-v="${i}" aria-pressed="${st.pos===i}">${v}</button>`).join('');
   $('segPos').onclick=e=>{const b=e.target.closest('button');if(b){st.pos=+b.dataset.v;update()}};
-  for(const[id,k]of[['segLab','labels'],['segOv','ov'],['segTheme','theme'],['segPaper','paper']])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k]));
+  for(const[el,get]of segs){const v=get();el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+  renderPals();
   $('tgP').checked=st.showP;$('tgS').checked=st.showS;
-  const w=drawBoard();
-  const K=KEYS[r];
-  $('title').innerHTML=`${K} <span class="p">${P.n.toLowerCase().replace('(','(').replace(/\b(ionian|aeolian|dorian|phrygian|lydian|mixolydian|locrian)\b/g,m=>m[0].toUpperCase()+m.slice(1))}</span>`+(S?` <span class="s">+ ${S.n}</span>`:'');
+  const w=drawBoard(),K=KEYS[r];
+  const nm=s=>s.n.toLowerCase().replace(/\b(ionian|aeolian|dorian|phrygian|lydian|mixolydian|locrian)\b/g,m=>m[0].toUpperCase()+m.slice(1));
+  $('title').innerHTML=`${K} <span class="p">${nm(P)}</span>`+(S?` <span class="s">+ ${S.n}</span>`:'');
   const relName=ps.get(P.rel[0]);
   $('subtitle').textContent=`${P.n}: ${P.lb.map(pretty).join(' ')}  ·  ${P.iv.map(v=>ps.get(v)).join(' ')}  ·  ${P.rel[1]}: ${relName}`;
   $('status').textContent=st.pos>0?`Position ${st.pos} of ${nPos} · frets ${w.lo}–${w.hi} · ${P.base?SC[P.base].n+' box shape':(P.iv.length===5?'two notes per string':'three notes per string')}`:`Full neck · frets 0–${MAXF}`;
@@ -328,13 +432,13 @@ function update(){
     const add=S.iv.filter(v=>!pS.has(v)),miss=P.iv.filter(v=>!sS.has(v)),sh=P.iv.filter(v=>sS.has(v));
     $('rdTitle').textContent=`${S.n} over ${P.n.toLowerCase()} in ${K}`;
     f.push([`<b>${S.n}</b> adds ${add.length?add.map(v=>`${pretty(S.lb[S.iv.indexOf(v)])} (${ss.get(v)})`).join(', '):'nothing new'} to the ${P.n.toLowerCase()}.`,'var(--S)']);
-    f.push([miss.length?`${P.n} notes not in ${S.n}: ${miss.map(v=>`${pretty(P.lb[P.iv.indexOf(v)])} (${ps.get(v)})`).join(', ')}. Avoid or bend these when switching.`:`Every ${P.n.toLowerCase()} note is inside ${S.n}: ${sh.length} shared notes, so the pentatonic shape is a safe skeleton.`,'var(--P)']);
+    f.push([miss.length?`${P.n} notes not in ${S.n}: ${miss.map(v=>`${pretty(P.lb[P.iv.indexOf(v)])} (${ps.get(v)})`).join(', ')}. Avoid or bend these when switching.`:`Every ${P.n.toLowerCase()} note is inside ${S.n}: ${sh.length} shared notes, so the primary shape is a safe skeleton.`,'var(--P)']);
     f.push([`${S.n} is a <b>${QN[S.q].toLowerCase()}</b> scale (its 3rd is ${S.iv.includes(4)?'a major 3':'a minor ♭3'}). ${S.rel[1]}: <b>${ss.get(S.rel[0])}</b>.`,S.q==='major'?'var(--maj)':S.q==='minor'?'var(--min)':'var(--dim)']);
     $('tip').textContent=S.tip}
   else{$('rdTitle').textContent=`${P.n} in ${K}`;f.push([`${P.n} is a <b>${QN[P.q].toLowerCase()}</b> scale. ${P.rel[1]}: <b>${relName}</b>.`,'var(--P)']);f.push([`Pick a secondary scale to see the notes it adds on top.`,'var(--S)']);$('tip').textContent=P.tip}
   $('facts').innerHTML=f.map(([t,c])=>`<li style="--c:${c}">${t}</li>`).join('');
-  $('pdfBtn').textContent=`Download PDF for ${K}`;
-  legend();save()}
+  legend();save();
+  if($('pvOv').classList.contains('open'))queuePreview()}
 
 keysEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.k){stop();setKey(+b.dataset.k)}else if(b.id==='prev'){stop();setKey(root()-1)}else if(b.id==='next'){stop();setKey(root()+1)}else if(b.id==='play'){timer?stop():start()}};
@@ -347,80 +451,123 @@ $('selS').onchange=e=>{st.sec=e.target.value;update()};
 $('swap').onclick=()=>{if(st.sec==='none')return;[st.prim,st.sec]=[st.sec,st.prim];st.pos=0;update()};
 $('tgP').onchange=e=>{st.showP=e.target.checked;update()};
 $('tgS').onchange=e=>{st.showS=e.target.checked;update()};
-document.addEventListener('keydown',e=>{if(e.target.closest('select,input'))return;
+
+/* ---------- overlays ---------- */
+let lastFocus=null;
+function openOv(id){lastFocus=document.activeElement;const o=$(id);o.classList.add('open');o.setAttribute('aria-hidden','false');o.querySelector('[data-close]').focus();if(id==='pvOv'){renderScaleList();queuePreview()}}
+function closeOv(){document.querySelectorAll('.ov.open').forEach(o=>{o.classList.remove('open');o.setAttribute('aria-hidden','true')});lastFocus&&lastFocus.focus&&lastFocus.focus()}
+document.querySelectorAll('.ov').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeOv()})});
+$('openSet').onclick=()=>openOv('setOv');
+$('openPrint').onclick=$('openPrint2').onclick=()=>openOv('pvOv');
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeOv();return}
+  if(document.querySelector('.ov.open')||e.target.closest('select,input'))return;
   if(e.key==='ArrowRight'){stop();setKey(root()+1);e.preventDefault()}
   else if(e.key==='ArrowLeft'){stop();setKey(root()-1);e.preventDefault()}
   else if(/^[0-7]$/.test(e.key)){const n=boxes(SC[st.prim],root()).length;if(+e.key<=n){st.pos=+e.key;update()}}
+  else if(e.key==='p'||e.key==='P'){openOv('pvOv')}
   else if(e.key===' '&&!e.target.closest('button')){timer?stop():start();e.preventDefault()}});
 
-/* ---------- PDF pack ---------- */
-const C={P:[226,80,38],S:[14,132,152],ink:[30,26,23],mut:[118,110,102],board:[250,245,236],fret:[178,168,154],str:[132,124,116],inl:[226,216,200],line:[226,219,208],maj:[196,132,0],min:[52,84,180],dim:[110,110,110],soft:[244,240,233]};
-let dlP=null;try{dlP=window.claude&&window.claude.use?window.claude.use('downloads'):null}catch(e){}
-function loadPDF(){if(window.jspdf)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>no(new Error('Could not load the PDF library.'));document.head.append(s)})}
-setTimeout(()=>loadPDF().catch(()=>{}),1500);
-function makePDF(){
-  const paper=st.paper==='a4'?[842,595]:[792,612],PW=paper[0],PH=paper[1],M=30;
-  const d=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:st.paper==='a4'?'a4':'letter',compress:true});
+/* ---------- print engine: one drawing routine, two targets (jsPDF and canvas) ---------- */
+class CanvasDoc{
+  constructor(pw,ph,scale){this.pw=pw;this.ph=ph;this.sc=scale;this.pages=[];this.fs=10;this.fw='normal';this.fill='#000';this.draw='#000';this.tcol='#000';this.lw=1;this.dash=[];this.addPage()}
+  addPage(){const c=document.createElement('canvas');c.width=Math.round(this.pw*this.sc);c.height=Math.round(this.ph*this.sc);const x=c.getContext('2d');x.scale(this.sc,this.sc);x.fillStyle='#fff';x.fillRect(0,0,this.pw,this.ph);this.pages.push(c);this.x=x;this._font()}
+  _font(){const it=this.fw==='italic',b=this.fw==='bold';this.x.font=`${it?'italic ':''}${b?'700 ':''}${this.fs}px Helvetica, Arial, sans-serif`}
+  setFont(f,w){this.fw=w||'normal';this._font()} setFontSize(n){this.fs=n;this._font()}
+  setFillColor(r,g,b){this.fill=`rgb(${r},${g},${b})`} setDrawColor(r,g,b){this.draw=`rgb(${r},${g},${b})`} setTextColor(r,g,b){this.tcol=`rgb(${r},${g},${b})`}
+  setLineWidth(w){this.lw=w} setLineDashPattern(a){this.dash=a||[]}
+  _paint(style){const x=this.x;style=style||'S';x.lineWidth=this.lw;x.setLineDash(this.dash);if(style.includes('F')){x.fillStyle=this.fill;x.fill()}if(style.includes('D')||style==='S'){x.strokeStyle=this.draw;x.stroke()}}
+  rect(a,b,w,h,s){this.x.beginPath();this.x.rect(a,b,w,h);this._paint(s)}
+  roundedRect(a,b,w,h,rx,ry,s){const x=this.x,r=Math.min(rx,w/2,h/2);x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();this._paint(s)}
+  circle(a,b,r,s){this.x.beginPath();this.x.arc(a,b,r,0,Math.PI*2);this._paint(s)}
+  line(a,b,c,d){this.x.beginPath();this.x.moveTo(a,b);this.x.lineTo(c,d);this._paint('S')}
+  lines(segs,a,b,sc,s,closed){const x=this.x;x.beginPath();x.moveTo(a,b);let cx=a,cy=b;for(const[dx,dy]of segs){cx+=dx;cy+=dy;x.lineTo(cx,cy)}if(closed)x.closePath();this._paint(s)}
+  text(t,a,b,o){o=o||{};const x=this.x;x.fillStyle=this.tcol;x.textAlign=o.align==='center'?'center':o.align==='right'?'right':'left';x.textBaseline=o.baseline==='middle'?'middle':'alphabetic';const ls=Array.isArray(t)?t:[t];ls.forEach((l,i)=>x.fillText(l,a,b+i*this.fs*1.15))}
+  getTextWidth(t){return this.x.measureText(t).width}
+  splitTextToSize(t,w){const out=[];let cur='';for(const word of t.split(' ')){const tr=cur?cur+' '+word:word;if(this.getTextWidth(tr)>w&&cur){out.push(cur);cur=word}else cur=tr}if(cur)out.push(cur);return out}
+}
+function paperSize(){return st.pdf.paper==='a4'?[842,595]:[792,612]}
+function packPlan(){const P=SC[st.prim],others=SCALES.filter(s=>s.id!==P.id&&st.pdf.scales.includes(s.id));
+  const pages=st.pdf.pack==='bw'?Math.ceil((1+others.length)/st.pdf.rows):2+others.length;return{P,others,pages}}
+function drawPack(d){
+  const[PW,PH]=paperSize(),M=30,bw=st.pdf.pack==='bw',col=colors();
+  const C=bw?{P:[18,18,18],S:[18,18,18],sT:[18,18,18],Pt:[255,255,255],ink:[18,18,18],mut:[90,90,90],board:[255,255,255],fret:[40,40,40],str:[110,110,110],inl:[205,205,205],soft:[238,238,238],maj:[18,18,18],min:[18,18,18],dim:[18,18,18]}
+    :{P:rgb(deepTo(col.p,.5)),S:rgb(deepTo(col.s,.4)),sT:rgb(deep(col.s)),Pt:null,ink:[30,26,23],mut:[118,110,102],board:[250,245,236],fret:[178,168,154],str:[132,124,116],inl:[226,216,200],soft:[244,240,233],maj:[196,132,0],min:[52,84,180],dim:[110,110,110]};
+  if(!bw)C.Pt=rgb(onC('#'+C.P.map(v=>v.toString(16).padStart(2,'0')).join('')));
   const F=c=>d.setFillColor(c[0],c[1],c[2]),D=c=>d.setDrawColor(c[0],c[1],c[2]),Tc=c=>d.setTextColor(c[0],c[1],c[2]);
   const font=(sz,w)=>{d.setFont('helvetica',w||'normal');d.setFontSize(sz)};
-  const r=root(),P=SC[st.prim],K=asc(KEYS[r]),ps=spell(P,r),lab=st.labels;
-  const others=SCALES.filter(s=>s.id!==P.id),total=3+others.length-1;let page=0;
+  const r=root(),{P,others,pages:total}=packPlan(),ps=spell(P,r),lab=st.pdf.labels;let page=0;
   function shp(kind,cx,cy,rr,style){if(kind==='tonic')d.roundedRect(cx-rr,cy-rr,2*rr,2*rr,rr*.34,rr*.34,style);else if(kind==='rel'){const q=rr*1.25;d.lines([[q,q],[-q,q],[-q,-q]],cx,cy-q,[1,1],style,true)}else d.circle(cx,cy,rr,style)}
   function dot(n,cx,cy,rr){
+    let kind=n.kind;if(bw&&kind==='both')kind='p';
     if(n.shape==='tonic'){d.setLineWidth(rr*.15);D(C.ink);shp('tonic',cx,cy,rr*1.38,'S')}
-    let tcol=[255,255,255];
-    if(n.kind==='both'){F(C.S);shp(n.shape,cx,cy,rr*1.25,'F');F(C.P);shp(n.shape,cx,cy,rr,'F')}
-    else if(n.kind==='p'){F(C.P);shp(n.shape,cx,cy,rr,'F')}
-    else{F([255,255,255]);D(C.S);d.setLineWidth(rr*.24);shp(n.shape,cx,cy,rr*.92,'FD');tcol=C.S}
+    let tcol=C.Pt;
+    if(kind==='both'){F(C.S);shp(n.shape,cx,cy,rr*1.25,'F');F(C.P);shp(n.shape,cx,cy,rr,'F')}
+    else if(kind==='p'){F(C.P);shp(n.shape,cx,cy,rr,'F')}
+    else{F([255,255,255]);D(C.S);d.setLineWidth(rr*(bw?.2:.24));shp(n.shape,cx,cy,rr*.92,'FD');tcol=C.sT}
     if(n.label){font(rr*(n.label.length>2?.88:1.1),'bold');Tc(tcol);d.text(n.label,cx,cy+rr*.05,{align:'center',baseline:'middle'})}}
   function board(x,y,w,h,lo,hi,real,notes,o){
     o=o||{};const fr=[];for(let f=lo;f<=hi;f++)fr.push(f);
     const wt=f=>f===0?.62:(real?2**(-(f-1)/15):1),tot=fr.reduce((a,f)=>a+wt(f),0),B={};let cx=x;
     for(const f of fr){const ww=wt(f)*w/tot;B[f]=[cx,cx+ww];cx+=ww}
     const bx=lo===0?B[0][1]:x,gap=h/6;
-    F(C.board);d.rect(bx,y,x+w-bx,h,'F');
-    F(C.inl);for(const f of fr)if(INL.includes(f%24)&&f>0){const m=(B[f][0]+B[f][1])/2,ir=Math.min(gap*.24,(B[f][1]-B[f][0])*.16);(f===12?[y+gap*2,y+gap*4]:[y+h/2]).forEach(yy=>d.circle(m,yy,ir,'F'))}
-    D(C.fret);d.setLineWidth(.9);for(const f of fr)if(f>0)d.line(B[f][1],y,B[f][1],y+h);
-    if(lo===0){D(C.ink);d.setLineWidth(3.2);d.line(bx,y-.5,bx,y+h+.5)}else{D(C.fret);d.setLineWidth(.9);d.line(x,y,x,y+h)}
-    for(let i=0;i<6;i++){D(C.str);d.setLineWidth(.35+i*.15);d.line(lo===0?x+2:x,y+gap*(i+.5),x+w,y+gap*(i+.5))}
-    for(const f of fr){if(f===0)continue;const m=(B[f][0]+B[f][1])/2,big=INL.includes(f);font(o.ns||7.5,big?'bold':'normal');Tc(big?C.ink:C.mut);d.text(String(f),m,y+h+(o.ns||7.5)+3,{align:'center'})}
-    for(const n of notes){const[l,rr]=B[n.f];dot(n,(l+rr)/2,y+gap*(n.s+.5),Math.min(gap*.42,(rr-l)*.4,o.rmax||99))}}
-  function positions(P2,S2,y,h){
-    const bx=boxes(P2,r),n=bx.length,g=n>5?10:14,w=(PW-2*M-(n-1)*g)/n;
+    if(!bw){F(C.board);d.rect(bx,y,x+w-bx,h,'F')}
+    F(C.inl);for(const f of fr)if(INL.includes(f)){const m=(B[f][0]+B[f][1])/2,ir=Math.min(gap*.24,(B[f][1]-B[f][0])*.16);(f%12===0?[y+gap*2,y+gap*4]:[y+h/2]).forEach(yy=>d.circle(m,yy,ir,'F'))}
+    D(C.fret);d.setLineWidth(bw?.6:.9);for(const f of fr)if(f>0)d.line(B[f][1],y+(bw?gap*.5:0),B[f][1],y+h-(bw?gap*.5:0));
+    const t0=bw?y+gap*.5:y,t1=bw?y+h-gap*.5:y+h;
+    if(lo===0){D(C.ink);d.setLineWidth(3.2);d.line(bx,t0-.5,bx,t1+.5)}else{D(C.fret);d.setLineWidth(bw?.6:.9);d.line(x,t0,x,t1)}
+    for(let i=0;i<6;i++){D(C.str);d.setLineWidth(bw?.35+i*.1:.35+i*.15);d.line(lo===0?x+2:x,y+gap*(i+.5),x+w,y+gap*(i+.5))}
+    for(const f of fr){if(f===0)continue;const m=(B[f][0]+B[f][1])/2,big=INL.includes(f);font(o.ns||7.5,big?'bold':'normal');Tc(big?C.ink:C.mut);d.text(String(f),m,y+h+(o.ns||7.5)+2,{align:'center'})}
+    for(const n of notes){const[l,rr]=B[n.f];dot(n,(l+rr)/2,y+gap*(n.s+.5),Math.min(gap*(bw?.47:.42),(rr-l)*.4,o.rmax||99))}}
+  function logo(x,y,s){F(C.P);d.roundedRect(x,y,s,s,s*.26,s*.26,'F');D(C.Pt||[255,255,255]);d.setLineWidth(s*.04);[.32,.5,.68].forEach(k=>d.line(x+s*.16,y+s*k,x+s*.84,y+s*k));F(C.Pt||[255,255,255]);d.circle(x+s*.5,y+s*.32,s*.11,'F');F(bw?[255,255,255]:C.S);D(C.Pt||[255,255,255]);d.setLineWidth(s*.04);d.circle(x+s*.74,y+s*.68,s*.11,'FD')}
+  function head(parts,qual,sub){
+    F(C.P);d.roundedRect(M,M,50,50,8,8,'F');const ks=asc(KEYS[r]);font(ks.length>1?22:26,'bold');Tc(C.Pt);d.text(ks,M+25,M+26,{align:'center',baseline:'middle'});
+    let x=M+64;font(21,'bold');for(const[t,c]of parts){Tc(c);d.text(t,x,M+20);x+=d.getTextWidth(t)}
+    if(qual){font(9,'bold');const qt=QN[qual].toUpperCase(),qw=d.getTextWidth(qt)+16;if(bw){D(C.ink);d.setLineWidth(1);d.roundedRect(PW-M-qw,M+6,qw,17,8.5,8.5,'S');Tc(C.ink)}else{F(C[qual==='major'?'maj':qual==='minor'?'min':'dim']);d.roundedRect(PW-M-qw,M+6,qw,17,8.5,8.5,'F');Tc([255,255,255])}d.text(qt,PW-M-qw/2,M+15,{align:'center',baseline:'middle'})}
+    if(sub){font(10);Tc(C.ink);d.text(sub,M+64,M+38)}}
+  function foot(){page++;logo(M,PH-27,13);font(8,'bold');Tc(C.ink);d.text('FretAtlas',M+18,PH-17);font(8);Tc(C.mut);d.text(`Key of ${asc(KEYS[r])}  ·  primary: ${P.n}  ·  ${bw?'B&W rows':'colour atlas'}`,M+18+d.getTextWidth('FretAtlas')+8,PH-17);d.text(`${page} / ${total}`,PW-M,PH-17,{align:'right'})}
+  function legendAt(x,y,items){font(9,'bold');Tc(C.ink);d.text('Legend',x,y);items.forEach(([n,t],i)=>{const yy=y+16+i*17;dot({...n,label:''},x+7,yy,6);font(9);Tc(C.ink);d.text(t,x+22,yy+3)})}
+  function dnaRow(x,y,cw,ch,S2,isPrim){const pm=labMap(P),sm=labMap(S2);
+    for(let iv=0;iv<12;iv++){const cx=x+iv*cw;
+      if(sm.has(iv)){F(isPrim||pm.has(iv)?C.P:C.S);d.roundedRect(cx+1.5,y,cw-3,ch,3,3,'F');font(8.5,'bold');Tc(isPrim||pm.has(iv)?C.Pt:rgb(onC('#'+C.S.map(v=>v.toString(16).padStart(2,'0')).join(''))));d.text(sm.get(iv),cx+cw/2,y+ch/2+.5,{align:'center',baseline:'middle'})}
+      else{F(C.soft);d.roundedRect(cx+1.5,y,cw-3,ch,3,3,'F');if(pm.has(iv)){D(C.P);d.setLineWidth(1);d.setLineDashPattern([2,1.6],0);d.roundedRect(cx+2,y+.5,cw-4,ch-1,3,3,'S');d.setLineDashPattern([],0)}}}}
+  function positions(P2,S2,y,h){const bx=boxes(P2,r),n=bx.length,g=n>5?10:14,w=(PW-2*M-(n-1)*g)/n;
     bx.forEach((b,i)=>{const x=M+i*(w+g);font(9,'bold');Tc(C.ink);d.text(`Position ${i+1}`,x,y-6);font(8);Tc(C.mut);d.text(`frets ${b.lo}-${b.hi}`,x+w,y-6,{align:'right'});
       board(x,y,w,h,b.lo,b.hi,false,collect(P2,S2,r,b.lo,b.hi,{showP:true,showS:true,labels:lab,ascii:true}),{ns:7,rmax:8})})}
-  function head(title,parts,qual){
-    F(C.P);d.roundedRect(M,M,50,50,8,8,'F');font(K.length>2?17:26,'bold');Tc([255,255,255]);d.text(KEYS[r].length>1?asc(KEYS[r]):K,M+25,M+26,{align:'center',baseline:'middle'});
-    let x=M+64;font(21,'bold');for(const[t,c]of parts){Tc(c);d.text(t,x,M+20);x+=d.getTextWidth(t)}
-    if(qual){font(9,'bold');const qt=QN[qual].toUpperCase(),qw=d.getTextWidth(qt)+16;F(C[qual==='major'?'maj':qual==='minor'?'min':'dim']);d.roundedRect(PW-M-qw,M+6,qw,17,8.5,8.5,'F');Tc([255,255,255]);d.text(qt,PW-M-qw/2,M+15,{align:'center',baseline:'middle'})}}
-  function foot(){page++;font(8);Tc(C.mut);d.text(`Fretboard Scale Atlas  ·  Key of ${asc(KEYS[r])}  ·  primary: ${P.n}`,M,PH-16);d.text(`${page} / ${total}`,PW-M,PH-16,{align:'right'})}
-  function legendAt(x,y){
-    const items=[[{kind:'p',shape:''},`${P.n} only`],[{kind:'s',shape:''},'Overlay scale only'],[{kind:'both',shape:''},'In both scales'],[{kind:'p',shape:'tonic'},'Tonic (root)'],[{kind:'p',shape:'rel'},'Relative / parent root']];
-    font(9,'bold');Tc(C.ink);d.text('Legend',x,y);
-    items.forEach(([n,t],i)=>{const yy=y+16+i*17;dot({...n,label:''},x+7,yy,6);font(9);Tc(C.ink);d.text(t,x+22,yy+3)})}
-  function dnaRow(x,y,cw,ch,S2,isPrim){
-    const pm=labMap(P),sm=labMap(S2);
-    for(let iv=0;iv<12;iv++){const cx=x+iv*cw;
-      if(sm.has(iv)){F(isPrim||pm.has(iv)?C.P:C.S);d.roundedRect(cx+1.5,y,cw-3,ch,3,3,'F');font(8.5,'bold');Tc([255,255,255]);d.text(sm.get(iv),cx+cw/2,y+ch/2+.5,{align:'center',baseline:'middle'})}
-      else{F(C.soft);d.roundedRect(cx+1.5,y,cw-3,ch,3,3,'F');if(pm.has(iv)){D(C.P);d.setLineWidth(1);d.setLineDashPattern([2,1.6],0);d.roundedRect(cx+2,y+.5,cw-4,ch-1,3,3,'S');d.setLineDashPattern([],0)}}}}
-  // Page 1: primary overview
-  const relN=asc(ps.get(P.rel[0]));
-  head('',[[`${P.n}`,C.ink],['  ·  scale atlas',C.mut]],P.q);
-  font(10);Tc(C.ink);d.text(`${P.lb.join('  ')}     ·     ${P.iv.map(v=>asc(ps.get(v))).join('  ')}     ·     ${P.rel[1]}: ${relN}`,M+64,M+38);
-  font(9,'italic');Tc(C.mut);d.text(d.splitTextToSize(P.tip,PW-2*M-64),M+64,M+52);
+  const fmt=(S2,sp)=>`${S2.lb.join('  ')}     ·     ${S2.iv.map(v=>asc(sp.get(v))).join('  ')}     ·     ${S2.rel[1]}: ${asc(sp.get(S2.rel[0]))}`;
+
+  if(bw){
+    const N=st.pdf.rows,items=[P,...others],top=M+58,avail=PH-top-36,rh=avail/N,pm=labMap(P);
+    for(let pg=0;pg*N<items.length;pg++){if(pg)d.addPage();
+      logo(M,M,26);font(18,'bold');Tc(C.ink);d.text('FretAtlas',M+34,M+13);font(10);Tc(C.mut);d.text(`Key of ${asc(KEYS[r])}  ·  every scale on a plain neck${st.pdf.overlay?`, measured against the ${P.n.toLowerCase()}`:''}`,M+34,M+26);
+      const lg=st.pdf.overlay?[[{kind:'p',shape:''},`in ${P.n}`],[{kind:'s',shape:''},'added note'],[{kind:'p',shape:'tonic'},'tonic'],[{kind:'p',shape:'rel'},'rel./parent root']]:[[{kind:'p',shape:''},'scale note'],[{kind:'p',shape:'tonic'},'tonic'],[{kind:'p',shape:'rel'},'rel./parent root']];
+      let lx=PW-M;for(let i=lg.length-1;i>=0;i--){font(8.5);const tw=d.getTextWidth(lg[i][1]);lx-=tw;Tc(C.ink);d.text(lg[i][1],lx,M+17);lx-=14;dot({...lg[i][0],label:''},lx+5,M+14,5);lx-=16}
+      D(C.ink);d.setLineWidth(.8);d.line(M,M+40,PW-M,M+40);
+      items.slice(pg*N,pg*N+N).forEach((S2,i)=>{const y=top+i*rh,sp=spell(S2,r);
+        font(12,'bold');Tc(C.ink);d.text(S2.n,M,y+8);const nw=d.getTextWidth(S2.n);
+        font(9);Tc(C.mut);d.text(fmt(S2,sp),M+nw+12,y+8);
+        font(7.5,'bold');const qt=QN[S2.q].toUpperCase(),qw=d.getTextWidth(qt)+12;D(C.ink);d.setLineWidth(.8);d.roundedRect(PW-M-qw,y-2,qw,13,6.5,6.5,'S');Tc(C.ink);d.text(qt,PW-M-qw/2,y+4.5,{align:'center',baseline:'middle'});
+        const notes=collect(S2,null,r,0,MAXF,{showP:true,showS:false,labels:lab,ascii:true}).map(n=>({...n,kind:S2.id===P.id||!st.pdf.overlay||pm.has(n.iv)?'p':'s'}));
+        const bh=rh-30;board(M,y+13,PW-2*M,bh,0,MAXF,true,notes,{ns:7,rmax:Math.min(10,bh/6*.47)})});
+      foot()}
+    return d}
+
+  // Colour atlas page 1
+  head([[P.n,C.ink],['  ·  scale atlas',C.mut]],P.q,fmt(P,ps));
+  font(9,'italic');Tc(C.mut);d.text(d.splitTextToSize(P.tip,PW-2*M-64)[0],M+64,M+52);
   board(M,M+78,PW-2*M,140,0,MAXF,true,collect(P,null,r,0,MAXF,{showP:true,showS:false,labels:lab,ascii:true}),{rmax:9.5});
   positions(P,null,M+262,118);
   const ty=M+420;font(11,'bold');Tc(C.ink);d.text('How to train with this pack',M,ty);
-  const how=[`1. Learn one position at a time. Say the interval out loud as you play each note, starting and ending on the tonic (square).`,`2. Connect neighbouring positions: each one shares its top-edge notes with the next.`,`3. On each overlay page, play the ${P.n.toLowerCase()} shape first, then add only the teal notes. Those added notes are what give each scale its colour.`,`4. Find the diamond (relative or parent root) in every shape: it links the major and minor views of the same notes.`,`5. Print with Labels set to Off for blank sheets, then fill in the intervals from memory.`];
+  const how=[`1. Learn one position at a time. Say the interval out loud as you play each note, starting and ending on the tonic (square).`,`2. Connect neighbouring positions: each one shares its top-edge notes with the next.`,`3. On each overlay page, play the ${P.n.toLowerCase()} shape first, then add only the hollow notes. Those added notes give each scale its colour.`,`4. Find the diamond (relative or parent root) in every shape: it links the major and minor views of the same notes.`,`5. Print with Blank labels, then fill in the intervals from memory.`];
   font(9);Tc(C.ink);let yy=ty+15;for(const h of how){const ln=d.splitTextToSize(h,PW-2*M-200);d.text(ln,M,yy);yy+=ln.length*11+3}
-  legendAt(PW-M-160,ty);foot();
-  // Page 2: scale DNA
-  d.addPage();head('',[['Scale DNA',C.ink],[`  ·  every scale against the ${P.n.toLowerCase()}`,C.mut]]);
-  font(9);Tc(C.mut);d.text(`Orange = notes shared with the ${P.n.toLowerCase()}. Teal = notes the scale adds. Dashed outline = a ${P.n.toLowerCase()} note the scale leaves out.`,M+64,M+40);
-  const nameW=150,qW=64,cw=(PW-2*M-nameW-qW-120)/12,ch=20,x0=M+nameW+qW;let y0=M+76;
+  const LG=[[{kind:'p',shape:''},`${P.n} only`],[{kind:'s',shape:''},'Overlay scale only'],[{kind:'both',shape:''},'In both scales'],[{kind:'p',shape:'tonic'},'Tonic (root)'],[{kind:'p',shape:'rel'},'Relative / parent root']];
+  legendAt(PW-M-160,ty,LG);foot();
+  // page 2: DNA
+  d.addPage();head([['Scale DNA',C.ink],[`  ·  against the ${P.n.toLowerCase()}`,C.mut]]);
+  font(9);Tc(C.mut);d.text(`Primary colour = notes shared with the ${P.n.toLowerCase()}. Secondary colour = notes the scale adds. Dashed outline = a primary note the scale leaves out.`,M+64,M+40);
+  const nameW=150,cw=(PW-2*M-nameW-64-120)/12,ch=20,x0=M+nameW+64;let y0=M+76;
   GEN.forEach((g,iv)=>{font(8.5,'bold');Tc(C.ink);d.text(g,x0+iv*cw+cw/2,y0,{align:'center'});font(8);Tc(C.mut);d.text(asc(spell({iv:[iv],lb:[iv===0?'R':g]},r).get(iv)),x0+iv*cw+cw/2,y0+10,{align:'center'})});
-  font(8.5,'bold');Tc(C.ink);d.text('Changes',x0+12*cw+10,y0);
-  y0+=20;
+  font(8.5,'bold');Tc(C.ink);d.text('Changes',x0+12*cw+10,y0);y0+=20;
   for(const S2 of[P,...others]){const isP=S2.id===P.id;
     font(10,isP?'bold':'normal');Tc(C.ink);d.text(S2.n,M,y0+ch/2+1,{baseline:'middle'});
     font(7.5,'bold');const qt=QN[S2.q];F(C[S2.q==='major'?'maj':S2.q==='minor'?'min':'dim']);const qw=d.getTextWidth(qt)+10;d.roundedRect(M+nameW,y0+4,qw,12,6,6,'F');Tc([255,255,255]);d.text(qt,M+nameW+qw/2,y0+10.5,{align:'center',baseline:'middle'});
@@ -428,33 +575,59 @@ function makePDF(){
     if(!isP){const pS=new Set(P.iv),sS=new Set(S2.iv),add=S2.iv.filter(v=>!pS.has(v)).map(v=>'+'+S2.lb[S2.iv.indexOf(v)]),mi=P.iv.filter(v=>!sS.has(v)).map(v=>'-'+P.lb[P.iv.indexOf(v)]);font(8.5);Tc(C.ink);d.text([...add,...mi].join(' ')||'same notes',x0+12*cw+10,y0+ch/2+1,{baseline:'middle'})}
     y0+=ch+(isP?10:5)}
   foot();
-  // Overlay pages
-  for(const S2 of others){if(S2.id===P.id)continue;d.addPage();
+  for(const S2 of others){d.addPage();
     const ss=spell(S2,r),pS=new Set(P.iv),sS=new Set(S2.iv);
-    head('',[[P.n,C.P],['  +  ',C.mut],[S2.n,C.S]],S2.q);
-    font(10);Tc(C.ink);d.text(`${S2.n}:  ${S2.lb.join('  ')}     ·     ${S2.iv.map(v=>asc(ss.get(v))).join('  ')}     ·     ${S2.rel[1]}: ${asc(ss.get(S2.rel[0]))}`,M+64,M+38);
+    head([[P.n,C.P],['  +  ',C.mut],[S2.n,C.sT]],S2.q,`${S2.n}:  ${fmt(S2,ss)}`);
     const add=S2.iv.filter(v=>!pS.has(v)).map(v=>`${S2.lb[S2.iv.indexOf(v)]} (${asc(ss.get(v))})`),mi=P.iv.filter(v=>!sS.has(v)).map(v=>`${P.lb[P.iv.indexOf(v)]} (${asc(ps.get(v))})`);
-    font(9.5,'bold');Tc(C.S);const at=`Adds: ${add.join(', ')||'nothing'}`;d.text(at,M+64,M+52);
-    font(9.5,'normal');Tc(C.mut);d.text(`     ·     Leaves out: ${mi.join(', ')||'nothing'}`,M+64+d.getTextWidth(at)*1.02,M+52);
+    font(9.5,'bold');Tc(C.sT);const at=`Adds: ${add.join(', ')||'nothing'}`;d.text(at,M+64,M+52);const aw=d.getTextWidth(at);
+    font(9.5,'normal');Tc(C.mut);d.text(`     ·     Leaves out: ${mi.join(', ')||'nothing'}`,M+64+aw,M+52);
     font(9,'italic');Tc(C.mut);d.text(d.splitTextToSize(S2.tip,PW-2*M-64)[0],M+64,M+65);
     board(M,M+84,PW-2*M,136,0,MAXF,true,collect(P,S2,r,0,MAXF,{showP:true,showS:true,labels:lab,ascii:true}),{rmax:9.5});
     positions(P,S2,M+262,112);
     const sy0=M+420;font(9,'bold');Tc(C.ink);d.text('Interval map',M,sy0);
     const scw=34,sx=M+110;GEN.forEach((g,iv)=>{font(8,'bold');Tc(C.mut);d.text(g,sx+iv*scw+scw/2,sy0,{align:'center'})});
     font(9,'bold');Tc(C.P);d.text(P.n,M,sy0+18);dnaRow(sx,sy0+8,scw,17,P,true);
-    Tc(C.S);font(9,'bold');d.text(S2.n.replace(/ \(.*/,''),M,sy0+40);dnaRow(sx,sy0+30,scw,17,S2,false);
+    Tc(C.sT);font(9,'bold');d.text(S2.n.replace(/ \(.*/,''),M,sy0+40);dnaRow(sx,sy0+30,scw,17,S2,false);
     font(8.5);Tc(C.ink);GEN.forEach((g,iv)=>{const nm=ps.get(iv)||ss.get(iv);if(nm)d.text(asc(nm),sx+iv*scw+scw/2,sy0+60,{align:'center'})});
-    legendAt(PW-M-160,sy0);foot()}
+    legendAt(PW-M-160,sy0,LG);foot()}
   return d}
-$('pdfBtn').onclick=async()=>{const b=$('pdfBtn'),m=$('pdfMsg');b.disabled=true;m.textContent='Building your pages…';
-  try{await loadPDF();const doc=makePDF(),bytes=doc.output('arraybuffer'),P=SC[st.prim];
-    const name=`${KEYASC[root()]} ${P.n.replace(/[^A-Za-z ]/g,'')} scale atlas.pdf`.replace(/\s+/g,' ');
+
+/* ---------- preview ---------- */
+function renderScaleList(){const P=SC[st.prim];
+  $('pvScales').innerHTML=SCALES.map(s=>`<label class="tg"><input type="checkbox" data-s="${s.id}" ${s.id===P.id?'checked disabled':st.pdf.scales.includes(s.id)?'checked':''}>${s.n}${s.id===P.id?' (primary)':''}</label>`).join('')}
+$('pvScales').onchange=e=>{const c=e.target.closest('[data-s]');if(!c)return;const id=c.dataset.s;st.pdf.scales=st.pdf.scales.filter(x=>x!==id);if(c.checked)st.pdf.scales.push(id);save();queuePreview()};
+$('pvAll').onclick=()=>{st.pdf.scales=SCALES.map(s=>s.id);renderScaleList();save();queuePreview()};
+$('pvNone').onclick=()=>{st.pdf.scales=[];renderScaleList();save();queuePreview()};
+$('pvOverlay').onchange=e=>{st.pdf.overlay=e.target.checked;save();queuePreview()};
+let pvT=null;
+function queuePreview(){clearTimeout(pvT);pvT=setTimeout(renderPreview,60);for(const[el,get]of segs){const v=get();el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}save()}
+function renderPreview(){
+  const box=$('pvPages');if(!$('pvOv').classList.contains('open'))return;
+  $('pvRowsBox').style.display=st.pdf.pack==='bw'?'':'none';$('pvOverlay').checked=st.pdf.overlay;
+  const[PW,PH]=paperSize(),dpr=Math.min(2,window.devicePixelRatio||1),cssW=Math.min(980,box.clientWidth-48),sc=cssW/PW*dpr;
+  const doc=new CanvasDoc(PW,PH,sc);drawPack(doc);
+  const{P,pages}=packPlan();
+  $('pvKey').textContent=`Key of ${KEYS[root()]} · primary ${P.n} · ${pages} page${pages>1?'s':''}`;
+  $('pdfBtn').textContent=`Download PDF (${pages} page${pages>1?'s':''})`;
+  box.innerHTML='';doc.pages.forEach((c,i)=>{c.style.width=cssW+'px';const w=document.createElement('div');w.className='pg';w.append(c);const s=document.createElement('span');s.textContent=`Page ${i+1} of ${doc.pages.length}`;w.append(s);box.append(w)})}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyColors());
+addEventListener('resize',()=>{if($('pvOv').classList.contains('open'))queuePreview()});
+
+/* ---------- PDF download ---------- */
+let dlP=null;try{dlP=window.claude&&window.claude.use?window.claude.use('downloads'):null}catch(e){}
+function loadPDF(){if(window.jspdf)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>no(new Error('Could not load the PDF library.'));document.head.append(s)})}
+setTimeout(()=>loadPDF().catch(()=>{}),1500);
+$('pdfBtn').onclick=async()=>{const b=$('pdfBtn'),m=$('pdfMsg');b.disabled=true;m.textContent='Building your PDF…';
+  try{await loadPDF();
+    const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:st.pdf.paper==='a4'?'a4':'letter',compress:true});
+    drawPack(doc);const bytes=doc.output('arraybuffer'),P=SC[st.prim];
+    const name=`FretAtlas ${KEYASC[root()]} ${P.n.replace(/[^A-Za-z ]/g,'')} ${st.pdf.pack==='bw'?'BW rows':'colour atlas'}.pdf`.replace(/\s+/g,' ');
     const dl=dlP?await dlP:null;
     if(dl){try{await dl.save({filename:name,data:bytes});m.textContent=`Saved ${name}.`}catch(err){m.textContent=err&&err.code==='declined'?'Download cancelled.':'This view can’t save files. Open the page in a browser to download.'}}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=name;document.body.append(a);a.click();a.remove();m.textContent=`Downloaded ${name}.`}
   }catch(err){m.textContent=err.message||'Something went wrong building the PDF.'}
   b.disabled=false};
-window.__fsa={makePDF,loadPDF,st};
+window.__fa={drawPack,st,CanvasDoc,openOv};
 update();
 }
 </script>
