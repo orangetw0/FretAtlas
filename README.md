@@ -17,7 +17,15 @@ A guitar fretboard scale viewer. Start from the pentatonic and see which notes e
 - The legend sits right under the neck.
 
 ### Settings (⚙)
-Instrument (guitar with 6, 7 or 8 strings; bass with 4, 5 or 6), app theme, note colours (presets or your own, including the chord colour), board finish, overlay style, frets shown, animation speed, reset. Settings are saved in the browser.
+Instrument, strings and tuning, app theme, note colours (presets or your own, including the chord colour), board finish, overlay style, frets shown, animation speed, reset. Settings are saved in the browser.
+
+**Instrument, strings and tuning.** Guitar with 6, 7 or 8 strings, or bass with 4, 5 or 6. Each has preset tunings:
+
+- Guitar 6: Standard, Drop D, half step down, whole step down, Drop C, DADGAD, Open G, Open D, Open E, all fourths
+- Guitar 7: Standard, Drop A, A standard · Guitar 8: Standard, Drop E
+- Bass 4: Standard, Drop D, half step down, whole step down, fifths · Bass 5: Standard, High C, Drop A · Bass 6: Standard, Drop A
+
+You can also set each string to any note (Custom). The neck, string gauges, note positions, position shapes and chords are all worked out from the open strings. The string names show at the nut, and the settings panel explains which strings changed and how far their notes move. The PDF footer names the tuning.
 
 ### Print and PDF (⎙)
 The preview shows every page before you download. You choose the paper (Letter or A4), orientation, labels (intervals, notes or blank) and which scales to include.

@@ -141,6 +141,10 @@ button{cursor:pointer}
 .drawer{position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--card);border-left:1px solid var(--line);overflow-y:auto;padding:20px 22px 40px;box-shadow:-10px 0 40px rgba(0,0,0,.25)}
 .dh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.tsel{width:100%;font-size:16px}
+.tuned{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}
+.tuned label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.tuned select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:16px;color:var(--ink)}
 .pals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pal{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-weight:600;font-size:14px;min-height:64px}
 .pal[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
@@ -214,7 +218,11 @@ button{cursor:pointer}
 <!-- Settings drawer -->
 <div class="ov" id="setOv" aria-hidden="true"><div class="drawer" role="dialog" aria-modal="true" aria-labelledby="setH">
   <div class="dh"><h2 id="setH" style="margin:0">Settings</h2><button class="x" data-close aria-label="Close settings">✕</button></div>
-  <h3>Instrument</h3><div class="seg" id="segInstr"></div><p class="note" id="instrNote"></p>
+  <h3>Instrument</h3><div class="seg" id="segType"></div>
+  <h3>Strings</h3><div class="seg" id="segStrings"></div>
+  <h3>Tuning</h3><select class="mini tsel" id="selTun" aria-label="Tuning"></select>
+  <div class="tuned" id="tunEd" aria-label="Tuning for each string"></div>
+  <p class="note" id="instrNote"></p>
   <h3>App theme</h3><div class="seg" id="segApp"></div>
   <h3>Board finish</h3><div class="seg" id="segTheme"></div>
   <h3>Note colours</h3>
@@ -258,15 +266,29 @@ button{cursor:pointer}
 const W=1200,H=292,NUT=74,END=1188,CY=128;let GAP=40,NS=6;
 let MAXF=17;
 // instruments: open-string pitches (MIDI), lowest string first
-const INSTR={g6:{n:'Guitar',k:'6 strings',m:[40,45,50,55,59,64]},g7:{n:'Guitar',k:'7 strings',m:[35,40,45,50,55,59,64]},g8:{n:'Guitar',k:'8 strings',m:[30,35,40,45,50,55,59,64]},b4:{n:'Bass',k:'4 strings',m:[28,33,38,43],bass:1},b5:{n:'Bass',k:'5 strings',m:[23,28,33,38,43],bass:1},b6:{n:'Bass',k:'6 strings',m:[23,28,33,38,43,48],bass:1}};
+// instruments and tunings: open-string pitches as MIDI numbers, lowest string first
+const TUN={guitar:{
+ 6:[['std','Standard (E A D G B E)',[40,45,50,55,59,64]],['dropd','Drop D',[38,45,50,55,59,64]],['eb','Half step down (E♭)',[39,44,49,54,58,63]],['dstd','Whole step down (D)',[38,43,48,53,57,62]],['dropc','Drop C',[36,43,48,53,57,62]],['dadgad','DADGAD',[38,45,50,55,57,62]],['openg','Open G',[38,43,50,55,59,62]],['opend','Open D',[38,45,50,54,57,62]],['opene','Open E',[40,47,52,56,59,64]],['p4','All fourths',[40,45,50,55,60,65]]],
+ 7:[['std','Standard (B E A D G B E)',[35,40,45,50,55,59,64]],['dropa','Drop A',[33,40,45,50,55,59,64]],['astd','A standard',[33,38,43,48,53,57,62]]],
+ 8:[['std','Standard (F♯ B E A D G B E)',[30,35,40,45,50,55,59,64]],['drope','Drop E',[28,35,40,45,50,55,59,64]]]},
+bass:{
+ 4:[['std','Standard (E A D G)',[28,33,38,43]],['dropd','Drop D',[26,33,38,43]],['eb','Half step down (E♭)',[27,32,37,42]],['dstd','Whole step down (D)',[26,31,36,41]],['fifths','Fifths (C G D A)',[24,31,38,45]]],
+ 5:[['std','Standard (B E A D G)',[23,28,33,38,43]],['highc','High C (E A D G C)',[28,33,38,43,48]],['dropa','Drop A',[21,28,33,38,43]]],
+ 6:[['std','Standard (B E A D G C)',[23,28,33,38,43,48]],['dropa','Drop A',[21,28,33,38,43,48]]]}};
 const PCN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
-let OPEN=[4,11,7,2,9,4],OPENLOW=[0,5,10,15,19,24],SW=[1.3,1.7,2.3,3,3.7,4.5],WOUND=[0,0,0,1,1,1];
-function setInstr(id){const I=INSTR[id]||INSTR.g6,m=I.m;NS=m.length;OPENLOW=m.map(v=>v-m[0]);OPEN=m.map(v=>v%12).reverse();
+const OCT=m=>PCN[m%12]+(Math.floor(m/12)-1);
+let OPEN=[4,11,7,2,9,4],OPENLOW=[0,5,10,15,19,24],SW=[1.3,1.7,2.3,3,3.7,4.5],WOUND=[0,0,0,1,1,1],MIDI=[40,45,50,55,59,64];
+const tunList=()=>TUN[st.inst.type][st.inst.n];
+const stdMidi=()=>tunList()[0][2];
+function curMidi(){const I=st.inst;if(I.tun==='custom'&&Array.isArray(I.custom)&&I.custom.length===I.n)return I.custom;return(tunList().find(t=>t[0]===I.tun)||tunList()[0])[2]}
+function tunLabel(){const I=st.inst;return I.tun==='custom'?'Custom ('+curMidi().map(v=>PCN[v%12]).join(' ')+')':(tunList().find(t=>t[0]===I.tun)||tunList()[0])[1]}
+function applyInst(){const I=st.inst,m=curMidi(),bass=I.type==='bass';MIDI=m;NS=m.length;OPENLOW=m.map(v=>v-m[0]);OPEN=m.map(v=>v%12).reverse();
   GAP=Math.min(48,200/(NS-1));
-  // string gauges, thin to thick (top to bottom of the drawing)
-  const gt={40:4.5,45:3.7,50:3,55:2.3,59:1.7,64:1.3,35:5.3,30:6},bt={23:8.2,28:7.2,33:6.2,38:5.2,43:4.3,48:3.5};
-  SW=m.map(v=>I.bass?bt[v]:gt[v]).reverse();WOUND=m.map(v=>I.bass||v<55?1:0).reverse()}
-const tuningName=id=>(INSTR[id]||INSTR.g6).m.map(v=>PCN[v%12]).join(' ');
+  // gauge follows pitch: lower strings are thicker; guitar strings below G3 are wound
+  SW=m.map(v=>bass?Math.max(3.2,3.5+(48-v)*.19):Math.max(1.1,1.3+(64-v)*.17)).reverse();WOUND=m.map(v=>bass||v<55?1:0).reverse()}
+function tuneDiff(){const a=stdMidi(),m=curMidi(),n=m.length,out=[];
+  m.forEach((v,i)=>{const dd=v-a[i];if(!dd)return;const k=Math.abs(dd),u=k===1?'':'s';
+    out.push(`String ${n-i} (${PCN[a[i]%12]} to ${PCN[v%12]}) is ${k} semitone${u} ${dd<0?'lower':'higher'}, so every note on it moves ${k} fret${u} ${dd<0?'away from':'towards'} the nut.`)});return out}
 const KEYS=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const KEYASC=['C','Csharp','D','Eflat','E','F','Fsharp','G','Aflat','A','Bflat','B'];
 const KEYLET=[0,0,1,2,2,3,3,4,5,5,6,6],LET='CDEFGAB',NAT=[0,2,4,5,7,9,11];
@@ -299,7 +321,7 @@ const PALS={match:{n:'Match board'},fretatlas:{n:'FretAtlas',p:'#ff6b35',s:'#1fb
 const OVS={rings:'Rings',split:'Split',ghost:'Ghost'};
 const LABS={iv:'Intervals',note:'Notes',off:'Off'};
 const ORDERS={chrom:['Chromatic',1],fourths:['Fourths',5],fifths:['Fifths',7]};
-const DEF={rootPos:9,prim:'minpent',sec:'dorian',labels:'iv',pos:0,theme:'rosewood',ov:'rings',showP:true,showS:true,order:'fourths',speed:3,app:'auto',pal:'match',cp:{p:'#ff6b35',s:'#1fb5c4',c:'#ffd447',ring:'#fff4e6'},frets:17,anim:'smooth',instr:'g6',chord:-1,ctype:'tri',pdf:{pack:'color',paper:'letter',orient:'land',rows:4,labels:'iv',overlay:true,chords:false,scales:SCALES.map(s=>s.id)}};
+const DEF={rootPos:9,prim:'minpent',sec:'dorian',labels:'iv',pos:0,theme:'rosewood',ov:'rings',showP:true,showS:true,order:'fourths',speed:3,app:'auto',pal:'match',cp:{p:'#ff6b35',s:'#1fb5c4',c:'#ffd447',ring:'#fff4e6'},frets:17,anim:'smooth',inst:{type:'guitar',n:6,tun:'std',custom:null},chord:-1,ctype:'tri',pdf:{pack:'color',paper:'letter',orient:'land',rows:4,labels:'iv',overlay:true,chords:false,scales:SCALES.map(s=>s.id)}};
 const mod=(a,n)=>((a%n)+n)%n;
 const pretty=s=>s.replace(/b(?=\d)/g,'♭').replace(/#/g,'♯');
 const asc=s=>s.replace(/𝄪/g,'x').replace(/𝄫/g,'bb').replace(/♯/g,'#').replace(/♭/g,'b');
@@ -316,7 +338,10 @@ const isDark=()=>st.app==='dark'||(st.app!=='light'&&(document.documentElement.d
 let st=clone(DEF);
 try{const sv=JSON.parse(localStorage.getItem('fretatlas2')||'null');if(sv){Object.assign(st,sv);st.pdf=Object.assign(clone(DEF.pdf),sv.pdf||{});st.cp=Object.assign(clone(DEF.cp),sv.cp||{})}}catch(e){}
 if(!SC[st.prim])st.prim='minpent';if(st.sec!=='none'&&!SC[st.sec])st.sec='dorian';if(!THEMES[st.theme])st.theme='rosewood';if(!PALS[st.pal]&&st.pal!=='custom')st.pal='match';
-MAXF=st.frets;if(!INSTR[st.instr])st.instr='g6';setInstr(st.instr);
+MAXF=st.frets;
+{const old={g6:['guitar',6],g7:['guitar',7],g8:['guitar',8],b4:['bass',4],b5:['bass',5],b6:['bass',6]}[st.instr];if(old&&(!st.inst||st.inst.type==='guitar'&&st.inst.n===6&&st.inst.tun==='std'))st.inst={type:old[0],n:old[1],tun:'std',custom:null};delete st.instr;
+ if(!st.inst||!TUN[st.inst.type]||!TUN[st.inst.type][st.inst.n])st.inst=clone(DEF.inst)}
+applyInst();
 const save=()=>{try{localStorage.setItem('fretatlas2',JSON.stringify(st))}catch(e){}};
 const root=()=>mod(st.rootPos,12);
 function colors(){const t=THEMES[st.theme],c=st.pal==='match'?{p:t.p,s:t.s,c:t.c,ring:t.ring}:st.pal==='custom'?st.cp:PALS[st.pal];return{p:c.p,s:c.s,c:c.c||t.c,ring:c.ring||t.ring,hole:t.hole}}
@@ -371,7 +396,7 @@ function boardSVG(t){
     const m=(fx(n-1)+x)/2,big=INL.includes(n);nums+=`<text x="${m}" y="${H-8}" text-anchor="middle" font-size="${big?17:14}" font-weight="${big?700:500}" fill="currentColor" font-family="Barlow Condensed,Barlow,sans-serif">${n}</text>`;
     if(big){const od=Math.max(1,(NS-1)/2-1.5)*GAP*spread(m),ys=n%12===0?[CY-od,CY+od]:[CY];ys.forEach(y=>inl+=`<circle cx="${m}" cy="${y}" r="${Math.min(8.5,(x-fx(n-1))*.2,GAP*.22)}" fill="url(#pearl)"/>`)}}
   const sw=SW;
-  for(let s=0;s<NS;s++){const y0=sy(s,NUT),y1=sy(s,END+12),d=`M0 ${y0} L${NUT} ${y0} L${END+12} ${y1}`;
+  for(let s=0;s<NS;s++){const y0=sy(s,NUT),y1=sy(s,END+12),d=`M22 ${y0} L${NUT} ${y0} L${END+12} ${y1}`;
     strs+=`<path d="${d}" transform="translate(1.5 3.2)" stroke="rgba(0,0,0,.38)" stroke-width="${sw[s]}" fill="none"/><path d="${d}" stroke="${WOUND[s]?t.wound:t.str}" stroke-width="${sw[s]}" fill="none"/>`;
     strs+=WOUND[s]?`<path d="${d}" stroke="rgba(0,0,0,.35)" stroke-width="${sw[s]}" stroke-dasharray="1 1.1" fill="none"/>`:`<path d="${d}" transform="translate(0 -${sw[s]*.22})" stroke="rgba(255,255,255,.7)" stroke-width="${sw[s]*.35}" fill="none"/>`}
   const bind=t.bind?`<path d="M${NUT-6} ${CY-e0} L${END+12} ${CY-e1}M${NUT-6} ${CY+e0} L${END+12} ${CY+e1}" stroke="${t.bind}" stroke-width="4"/>`:'';
@@ -388,7 +413,7 @@ function boardSVG(t){
 <g filter="url(#sh)"><polygon points="${poly}" fill="url(#wd)"/></g>
 <g clip-path="url(#bc)"><rect x="${NUT-6}" y="0" width="${END-NUT+20}" height="${H}" filter="url(#grain)" opacity="${t.go}"/>${inl}${frets}</g>${bind}
 <rect x="${NUT-9}" y="${CY-e0-2}" width="10" height="${2*e0+4}" rx="2" fill="url(#nut)"/>
-${strs}${nums}</svg>`}
+${strs}${nums}${OPEN.map((pc,i)=>`<text x="2" y="${sy(i,NUT)+5}" font-size="${Math.min(16,GAP*.45)}" font-weight="700" fill="currentColor" font-family="Barlow Condensed,Barlow,sans-serif">${PCN[pc]}</text>`).join('')}</svg>`}
 
 /* ---------- UI build ---------- */
 const keysEl=$('keys');
@@ -402,7 +427,16 @@ const S_=k=>[()=>String(st[k]),v=>{st[k]=v}];
 seg($('segLab'),LABS,...S_('labels'));
 seg($('segOv'),OVS,...S_('ov'));seg($('segOv2'),OVS,...S_('ov'));
 seg($('segApp'),{auto:'Auto',light:'Light',dark:'Dark'},...S_('app'));
-seg($('segInstr'),Object.fromEntries(Object.entries(INSTR).map(([k,v])=>[k,`${v.n} ${v.k.split(' ')[0]}`])),()=>st.instr,v=>{st.instr=v;setInstr(v);curBoard=null;st.pos=0});
+seg($('segType'),{guitar:'Guitar',bass:'Bass'},()=>st.inst.type,v=>{if(v===st.inst.type)return;st.inst={type:v,n:v==='bass'?4:6,tun:'std',custom:null};applyInst();curBoard=null;st.pos=0});
+function renderInst(){const I=st.inst,ns=Object.keys(TUN[I.type]);
+  $('segStrings').innerHTML=ns.map(n=>`<button data-v="${n}" aria-pressed="${+n===I.n}">${n} strings</button>`).join('');
+  $('selTun').innerHTML=tunList().map(([k,l])=>`<option value="${k}">${l}</option>`).join('')+'<option value="custom">Custom…</option>';$('selTun').value=I.tun;
+  const m=curMidi(),std=stdMidi();
+  $('tunEd').innerHTML=m.map((v,i)=>`<label><span>${m.length-i}${i===0?' · low':i===m.length-1?' · high':''}</span><select data-i="${i}" aria-label="String ${m.length-i}">${PCN.map((p,pc)=>{const cand=std[i]+(mod(pc-std[i]%12+6,12)-6);return `<option value="${cand}" ${cand===v?'selected':''}>${OCT(cand)}</option>`}).join('')}</select></label>`).join('');
+  const df=tuneDiff();$('instrNote').textContent=df.length?df.join(' '):'Standard tuning. Positions and fingerings match most method books.'}
+$('segStrings').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.inst.n=+b.dataset.v;st.inst.tun='std';st.inst.custom=null;applyInst();curBoard=null;st.pos=0;update()};
+$('selTun').onchange=e=>{const v=e.target.value;if(v==='custom')st.inst.custom=[...curMidi()];st.inst.tun=v;applyInst();curBoard=null;st.pos=0;update()};
+$('tunEd').onchange=e=>{const c=e.target.closest('select[data-i]');if(!c)return;const m=[...curMidi()];m[+c.dataset.i]=+c.value;st.inst.custom=m;st.inst.tun='custom';applyInst();curBoard=null;st.pos=0;update()};
 seg($('segCType'),{tri:'Triads','7th':'7ths'},()=>st.ctype,v=>{st.ctype=v});
 seg($('segAnim'),{smooth:'Smooth',fast:'Fast',off:'Off'},...S_('anim'));
 seg($('segFrets'),{12:'12',15:'15',17:'17',21:'21',24:'24'},()=>String(st.frets),v=>{st.frets=+v;MAXF=+v;setT();curBoard=null;st.pos=0});
@@ -416,7 +450,7 @@ seg($('pvLab'),{iv:'Intervals',note:'Notes',off:'Blank'},...P_('labels'));
 function renderPals(){const t=THEMES[st.theme];$('pals').innerHTML=Object.entries(PALS).map(([k,p])=>{const c=k==='match'?t:p;return `<button class="pal" data-p="${k}" aria-pressed="${st.pal===k}"><span><u style="background:${c.p}"></u><u style="background:${c.s}"></u></span>${p.n}</button>`}).join('')+`<button class="pal" data-p="custom" aria-pressed="${st.pal==='custom'}"><span><u style="background:${st.cp.p}"></u><u style="background:${st.cp.s}"></u></span>Custom</button>`}
 $('pals').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;if(k!=='custom'&&k!=='match')st.cp=clone({p:PALS[k].p,s:PALS[k].s,c:PALS[k].c,ring:PALS[k].ring});if(k==='match'){const t=THEMES[st.theme];st.cp={p:t.p,s:t.s,c:t.c,ring:t.ring}}st.pal=k;update()};
 for(const[id,k]of[['cP','p'],['cS','s'],['cC','c'],['cR','ring']])$(id).oninput=e=>{if(st.pal!=='custom'){st.cp=clone(colors());st.pal='custom'}st.cp[k]=e.target.value;update()};
-$('reset').onclick=()=>{const keep={rootPos:st.rootPos,prim:st.prim,sec:st.sec};st=Object.assign(clone(DEF),keep);MAXF=st.frets;setT();setInstr(st.instr);curBoard=null;update()};
+$('reset').onclick=()=>{const keep={rootPos:st.rootPos,prim:st.prim,sec:st.sec};st=Object.assign(clone(DEF),keep);MAXF=st.frets;setT();applyInst();curBoard=null;update()};
 
 const neck=$('neck'),layer=$('layer'),win=$('win'),dots=new Map();
 let curBoard=null;
@@ -430,7 +464,7 @@ function applyColors(){
   rs.setProperty('--dur',{smooth:'.55s',fast:'.22s',off:'0s'}[st.anim]);
   $('cP').value=c.p;$('cS').value=c.s;$('cC').value=c.c;$('cR').value=c.ring}
 function drawBoard(){
-  const key=st.theme+MAXF+st.instr;
+  const key=st.theme+MAXF+MIDI.join();
   if(curBoard!==key){$('svgbox').innerHTML=boardSVG(THEMES[st.theme]);curBoard=key;for(const el of dots.values())el.remove();dots.clear();layer.style.setProperty('--d',Math.min(2.4,(fx(MAXF)-fx(MAXF-1))/12*.86,GAP*.9*.8/12)+'cqw')}
   neck.dataset.ov=st.ov;
   const r=root(),P=SC[st.prim],S=st.sec==='none'?null:SC[st.sec];
@@ -505,6 +539,7 @@ function update(){
    else h+='</span>';
    $('relbar').innerHTML=h;const g=$('relGo');if(g)g.onclick=relSwap}
   $('status').textContent=st.pos>0?`Position ${st.pos} of ${nPos} · frets ${w.lo}–${w.hi} · ${P.base?SC[P.base].n+' box shape':(P.iv.length===5?'two notes per string':'three notes per string')}`:`Full neck · frets 0–${MAXF}`;
+  if(st.inst.tun!=='std'||st.inst.type!=='guitar'||st.inst.n!==6)$('status').textContent+=` · ${st.inst.type==='bass'?'Bass':'Guitar'}, ${st.inst.n} strings, ${tunLabel()}`;
   $('strip').innerHTML=strip(P,S,r);
   const f=[];
   if(S){const ss=spell(S,r),pS=new Set(P.iv),sS=new Set(S.iv);
@@ -521,7 +556,7 @@ function update(){
    const ch=chs[st.chord];
    if(ch){const outP=ch.tones.filter(t=>!P.iv.includes(t));
      f.push([`<b>${ch.roman} · ${ch.name}:</b> ${ch.notes.join(' ')} (${ch.tones.map(t=>pretty(ch.roles.get(t))).join(' ')}). ${outP.length?`${outP.map(t=>ch.notes[ch.tones.indexOf(t)]).join(' and ')} ${outP.length>1?'are':'is'} not in the ${P.n.toLowerCase()}.`:`All its notes are in the ${P.n.toLowerCase()}.`}`,'var(--C)'])}}
-  $('instrNote').textContent=`Tuning, low to high: ${tuningName(st.instr)}`;
+  renderInst();
   $('facts').innerHTML=f.map(([t,c])=>`<li style="--c:${c}">${t}</li>`).join('');
   legend(P,S,r);save();
   if($('pvOv').classList.contains('open'))queuePreview()}
@@ -632,6 +667,7 @@ function drawPack(d){
     const t0=bw?y+gap*.5:y,t1=bw?y+h-gap*.5:y+h;
     if(lo===0){D(C.ink);d.setLineWidth(3.2);d.line(bx,t0-.5,bx,t1+.5)}else{D(C.fret);d.setLineWidth(bw?.6:.9);d.line(x,t0,x,t1)}
     for(let i=0;i<NS;i++){D(C.str);d.setLineWidth((bw?.25:.3)+SW[i]*(bw?.12:.16));d.line(lo===0?x+2:x,y+gap*(i+.5),x+w,y+gap*(i+.5))}
+    if(lo===0){font(Math.min(7,gap*.6),'bold');Tc(C.mut);for(let i=0;i<NS;i++)d.text(asc(PCN[OPEN[i]]),x-3,y+gap*(i+.5),{align:'right',baseline:'middle'})}
     for(const f of fr){if(f===0)continue;const m=(B[f][0]+B[f][1])/2,big=INL.includes(f);font(o.ns||7.5,big?'bold':'normal');Tc(big?C.ink:C.mut);d.text(String(f),m,y+h+(o.ns||7.5)+2,{align:'center'})}
     const rad=n=>{const[l,rr]=B[n.f];return Math.min(gap*.44,(rr-l)*.4,o.rmax||99)};
     const hide=notes.some(n=>n.label&&fitSize(n,rad(n))<MINF);if(hide)hidAny=true;
@@ -643,7 +679,7 @@ function drawPack(d){
     let x=M+64;font(21,'bold');const tw=parts.reduce((a,[t])=>a+d.getTextWidth(t),0),av=PW-M-x-(qual?78:0);font(Math.min(21,21*av/tw),'bold');for(const[t,c]of parts){Tc(c);d.text(t,x,M+20);x+=d.getTextWidth(t)}
     if(qual){font(9,'bold');const qt=QN[qual].toUpperCase(),qw=d.getTextWidth(qt)+16;if(bw){D(C.ink);d.setLineWidth(1);d.roundedRect(PW-M-qw,M+6,qw,17,8.5,8.5,'S');Tc(C.ink)}else{F(C[qual==='major'?'maj':qual==='minor'?'min':'dim']);d.roundedRect(PW-M-qw,M+6,qw,17,8.5,8.5,'F');Tc([255,255,255])}d.text(qt,PW-M-qw/2,M+15,{align:'center',baseline:'middle'})}
     if(sub){font(10);Tc(C.ink);d.text(sub,M+64,M+38)}}
-  function foot(){page++;logo(M,PH-27,13);font(8,'bold');Tc(C.ink);d.text('FretAtlas',M+18,PH-17);font(8);Tc(C.mut);d.text(`Key of ${asc(KEYS[r])}  ·  primary: ${P.n}  ·  ${bw?'B&W rows':'colour atlas'}`,M+18+d.getTextWidth('FretAtlas')+8,PH-17);d.text(`${page} / ${total}`,PW-M,PH-17,{align:'right'})}
+  function foot(){page++;logo(M,PH-27,13);font(8,'bold');Tc(C.ink);d.text('FretAtlas',M+18,PH-17);font(8);Tc(C.mut);d.text(`Key of ${asc(KEYS[r])}  ·  primary: ${P.n}  ·  ${st.inst.type==='bass'?'bass':'guitar'} ${st.inst.n}-string, ${asc(tunLabel())}  ·  ${bw?'B&W rows':'colour atlas'}`,M+18+d.getTextWidth('FretAtlas')+8,PH-17);d.text(`${page} / ${total}`,PW-M,PH-17,{align:'right'})}
   function legendAt(x,y,items){font(9,'bold');Tc(C.ink);d.text('Legend',x,y);items.forEach(([n,t],i)=>{const yy=y+16+i*17;dot({...n,label:''},x+7,yy,6);font(9);Tc(C.ink);d.text(t,x+22,yy+3)})}
   function legendRow(x,y,items){font(9,'bold');Tc(C.ink);d.text('Legend',x,y+3);x+=46;items.forEach(([n,t])=>{dot({...n,label:''},x+6,y,6);font(8.5);Tc(C.ink);d.text(t,x+16,y+3);x+=16+d.getTextWidth(t)+14})}
   function dnaRow(x,y,cw,ch,S2,isPrim){const pm=labMap(P),sm=labMap(S2);
