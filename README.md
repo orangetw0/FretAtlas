@@ -32,9 +32,12 @@ You can also set each string to any note (Custom). The neck, string gauges, note
 The preview shows every page before you download. You choose the paper (Letter or A4), orientation, labels (intervals, notes or blank) and which scales to include.
 
 1. **Atlas** (colour only). The primary scale with its positions, a chart comparing every scale to the primary, then one page per scale laid over the primary.
-2. **Rows**, in colour or black and white. One scale per row on a plain fretboard, 3 to 8 rows per page. If the dots get too small for readable text (under 5.5 pt), they print without labels and each row heading lists the notes.
+2. **Rows**, in colour or black and white. One scale per row on a plain fretboard, 3 to 8 rows per page. If the dots get too small for readable text (under 5 pt), or a label would not fit inside its shape with a margin, they print without labels and each row heading lists the notes.
 
 Tick **Add chord pages** to add one row per chord of the key at the end, in either style.
+
+### Phones and tablets
+On phones, and on tablets held upright, the neck runs down the page with the nut at the top and the low string on the left, like a chord chart. Dragging a note works up and down the neck. Choosing a position scrolls it into view. The direction can be fixed in Settings (Auto, Across, Down the page). Buttons use drawn icons, and the keyboard hints are hidden on touch screens.
 
 ## Usage
 

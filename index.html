@@ -56,6 +56,13 @@ button{cursor:pointer}
 .swap{width:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:22px}
 .scroller{overflow-x:auto;padding:6px 0 4px;margin:0 calc(-1*max(2.5vw,14px));padding-inline:max(2.5vw,14px)}
 .neck{position:relative;min-width:880px;container-type:inline-size;aspect-ratio:1200/292}
+.neckbox{position:relative}
+/* phones and portrait tablets: the neck runs down the page, nut at the top, low string on the left */
+.vert .scroller{overflow:visible;margin:0;padding:6px 0;display:flex;justify-content:center}
+.vert .neckbox{width:var(--vw);height:var(--vh)}
+.vert .neck{min-width:0;width:var(--vh);position:absolute;left:0;top:0;transform-origin:0 0;transform:translateX(var(--vw)) rotate(90deg)}
+.vert .dot b{rotate:-90deg}.vert .dragtag{display:none}
+@media(max-width:600px){.vert .chordbar{padding:10px}.k{min-width:44px;height:44px}}
 .neck>#svgbox,.neck>#layer{position:absolute;inset:0}
 #svgbox svg{width:100%;height:100%;display:block;color:var(--mut)}
 #layer{--d:2.4cqw}
@@ -110,7 +117,7 @@ button{cursor:pointer}
 .status{font:600 15px var(--bf);color:var(--mut);min-height:22px}
 .under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;margin-top:10px}
 .eye{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;gap:6px;padding:0 10px;font-weight:600;font-size:14px;white-space:nowrap;flex:none}
-.eye .sl{display:none}.eye[aria-pressed=false]{color:var(--mut)}.eye[aria-pressed=false] .sl{display:inline}
+.eye .sl{display:none}.eye{width:44px;padding:0;justify-content:center}.eye[aria-pressed=false]{color:var(--mut)}.eye[aria-pressed=false] .sl{display:inline}
 .relbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:-4px 0 12px;font-size:15px;min-height:40px}
 .relbar .dia{width:14px;height:14px;rotate:45deg;border-radius:2px;background:var(--P);flex:none;margin:0 2px}
 .rb{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600}
@@ -138,7 +145,11 @@ button{cursor:pointer}
 .go{height:50px;border-radius:12px;border:0;background:var(--P);color:var(--Pt);font:700 18px var(--cf);padding:0 20px}
 .go:disabled{opacity:.6;cursor:wait}
 .msg{color:var(--mut);font-size:15px;margin:10px 0 0;min-height:22px}
-.kbd{color:var(--mut);font-size:14px;margin-top:6px}
+.kbd{color:var(--mut);font-size:14px;margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.kbd kbd{display:inline-flex;align-items:center;min-height:20px;font:600 12px var(--bf);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;margin:0 1px;background:var(--card);color:var(--ink)}
+@media(pointer:coarse){.kbd .kb{display:none}}
+.ic{display:block;flex:none}.bb .ic,.k .ic,.swap .ic,.x .ic,.eye .ic{margin:auto}.step b .ic{display:inline-block;vertical-align:-3px;margin:0 2px}
+.pip{display:block;width:8px;height:8px;border-radius:50%;background:currentColor}
 /* overlays */
 .ov{position:fixed;inset:0;z-index:50;display:none;background:var(--shade)}
 .ov.open{display:block}
@@ -181,8 +192,8 @@ button{cursor:pointer}
   <a class="logo" href="#" aria-label="FretAtlas home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="var(--P)"/><path d="M7 13H33M7 20H33M7 27H33" stroke="var(--Pt)" stroke-width="1.7" opacity=".9"/><path d="M15 7V33M25 7V33" stroke="var(--Pt)" stroke-width="2.6" opacity=".45"/><circle cx="20" cy="13" r="4.3" fill="var(--Pt)"/><circle cx="29.5" cy="27" r="4.3" fill="var(--S)" stroke="var(--Pt)" stroke-width="1.6"/></svg><span class="wm">Fret<span>Atlas</span></span></a>
   <span class="tag">Scale overlay trainer</span>
   <span class="gap"></span>
-  <button class="bb acc" id="openPrint"><span aria-hidden="true">⎙</span><span class="t">Print &amp; PDF</span></button>
-  <button class="bb" id="openSet" aria-label="Settings"><span aria-hidden="true">⚙</span><span class="t">Settings</span></button>
+  <button class="bb acc" id="openPrint"><span data-ic="print"></span><span class="t">Print &amp; PDF</span></button>
+  <button class="bb" id="openSet" aria-label="Settings"><span data-ic="sliders"></span><span class="t">Settings</span></button>
 </div>
 
 <header class="band top"><div class="wrap">
@@ -193,12 +204,12 @@ button{cursor:pointer}
 
 <main class="band" style="padding-top:0"><div class="wrap">
   <div class="scales">
-    <div class="pick" style="--c:var(--P)"><label for="selP">Primary</label><select id="selP"></select><span class="q" id="qP"></span><button class="eye" id="tgP" aria-pressed="true" title="Show or hide the primary scale"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path class="sl" d="M4 20L20 4" stroke="currentColor" stroke-width="2.2"/></svg><span>Shown</span></button></div>
-    <button class="swap" id="swap" title="Swap primary and secondary" aria-label="Swap primary and secondary">⇄</button>
-    <div class="pick" style="--c:var(--S)"><label for="selS">Secondary</label><select id="selS"></select><span class="q" id="qS"></span><button class="eye" id="tgS" aria-pressed="true" title="Show or hide the secondary scale"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path class="sl" d="M4 20L20 4" stroke="currentColor" stroke-width="2.2"/></svg><span>Shown</span></button></div>
+    <div class="pick" style="--c:var(--P)"><label for="selP">Primary</label><select id="selP"></select><span class="q" id="qP"></span><button class="eye" id="tgP" aria-pressed="true" title="Show or hide the primary scale"><span data-ic="eye"></span></button></div>
+    <button class="swap" id="swap" title="Swap primary and secondary" aria-label="Swap primary and secondary"><span data-ic="swap"></span></button>
+    <div class="pick" style="--c:var(--S)"><label for="selS">Secondary</label><select id="selS"></select><span class="q" id="qS"></span><button class="eye" id="tgS" aria-pressed="true" title="Show or hide the secondary scale"><span data-ic="eye"></span></button></div>
   </div>
   <div class="relbar" id="relbar"></div>
-  <div class="scroller"><div class="neck" id="neck"><div id="svgbox"></div><div id="layer"><div class="win" id="win"></div></div><div class="dragtag" id="dragtag"></div></div></div>
+  <div class="scroller"><div class="neckbox" id="neckbox"><div class="neck" id="neck"><div id="svgbox"></div><div id="layer"><div class="win" id="win"></div></div><div class="dragtag" id="dragtag"></div></div></div></div>
   <div class="under"><div class="leg" id="legend" aria-label="Legend"></div><div class="status" id="status"></div></div>
   <div class="chordbar"><div class="cbh"><span class="cbt" id="cbTitle">Chords in the key</span><div class="seg" id="segCType"></div></div><div class="seg chs" id="segChord" role="group" aria-label="Chord"></div></div>
   <div class="ctrls">
@@ -206,7 +217,7 @@ button{cursor:pointer}
     <div class="grp"><span>Labels</span><div class="seg" id="segLab"></div></div>
     <div class="grp"><span>Overlay design</span><div class="seg" id="segOv"></div></div>
   </div>
-  <p class="kbd">Drag any note along a string to move the whole shape to a new key. Keys: [ ] step through chords · ← → change key · 0–7 pick a position · Space plays the key cycle · P opens print preview</p>
+  <p class="kbd"><span data-ic="slide"></span> Drag any note along its string to move the shape to a new key.<span class="kb"> Keys: <kbd><span data-ic="left" data-sz="12"></span></kbd><kbd><span data-ic="right" data-sz="12"></span></kbd> key, <kbd>0</kbd>–<kbd>7</kbd> position, <kbd>[</kbd><kbd>]</kbd> chord, <kbd>Space</kbd> cycle, <kbd>P</kbd> print.</span></p>
 </div></main>
 
 <section class="band" style="padding-top:0"><div class="wrap info">
@@ -225,7 +236,7 @@ button{cursor:pointer}
 
 <!-- Settings drawer -->
 <div class="ov" id="setOv" aria-hidden="true"><div class="drawer" role="dialog" aria-modal="true" aria-labelledby="setH">
-  <div class="dh"><h2 id="setH" style="margin:0">Settings</h2><button class="x" data-close aria-label="Close settings">✕</button></div>
+  <div class="dh"><h2 id="setH" style="margin:0">Settings</h2><button class="x" data-close aria-label="Close settings"><span data-ic="close"></span></button></div>
   <h3>Instrument</h3><div class="seg" id="segType"></div>
   <h3>Strings</h3><div class="seg" id="segStrings"></div>
   <h3>Tuning</h3><select class="mini tsel" id="selTun" aria-label="Tuning"></select>
@@ -245,6 +256,7 @@ button{cursor:pointer}
   <p class="note">The primary colour is also used for buttons and headings, and in the colour PDF.</p>
   <h3>Overlay design</h3><div class="seg" id="segOv2"></div>
   <h3>Frets shown</h3><div class="seg" id="segFrets"></div>
+  <h3>Neck direction</h3><div class="seg" id="segDir"></div><p class="note">Auto runs the neck down the page on phones and on tablets held upright.</p>
   <h3>Key-change animation</h3><div class="seg" id="segAnim"></div>
   <h3>Reset</h3><button class="bb" id="reset">Restore default settings</button>
 </div></div>
@@ -252,7 +264,7 @@ button{cursor:pointer}
 <!-- Print preview -->
 <div class="ov" id="pvOv" aria-hidden="true"><div class="pv" role="dialog" aria-modal="true" aria-labelledby="pvH">
   <div class="pvside">
-    <div class="dh"><h2 id="pvH" style="margin:0">Print preview</h2><button class="x" data-close aria-label="Close preview">✕</button></div>
+    <div class="dh"><h2 id="pvH" style="margin:0">Print preview</h2><button class="x" data-close aria-label="Close preview"><span data-ic="close"></span></button></div>
     <div class="note" id="pvKey" style="margin:0"></div>
     <h3>Style</h3><div class="seg" id="pvPack"></div>
     <div id="pvInkBox"><h3>Ink</h3><div class="seg" id="pvInk"></div></div>
@@ -331,8 +343,16 @@ const PALS={match:{n:'Match board'},fretatlas:{n:'FretAtlas',p:'#ff6b35',s:'#1fb
 const OVS={rings:'Rings',split:'Split',ghost:'Ghost'};
 const LABS={iv:'Intervals',note:'Notes',off:'Off'};
 const ORDERS={chrom:['Chromatic',1],fourths:['Fourths',5],fifths:['Fifths',7]};
-const DEF={rootPos:9,prim:'minpent',sec:'dorian',labels:'iv',pos:0,theme:'rosewood',ov:'rings',showP:true,showS:true,order:'fourths',speed:3,app:'auto',pal:'match',cp:{p:'#ff6b35',s:'#1fb5c4',c:'#b67cff',ring:'#fff4e6'},frets:17,anim:'smooth',inst:{type:'guitar',n:6,tun:'std',custom:null},chord:-1,ctype:'tri',pdf:{pack:'color',ink:'color',paper:'letter',orient:'land',rows:4,labels:'iv',overlay:true,chords:false,scales:SCALES.map(s=>s.id)}};
+const DEF={rootPos:9,prim:'minpent',sec:'dorian',labels:'iv',pos:0,theme:'rosewood',ov:'rings',showP:true,showS:true,order:'fourths',speed:3,app:'auto',pal:'match',cp:{p:'#ff6b35',s:'#1fb5c4',c:'#b67cff',ring:'#fff4e6'},frets:17,anim:'smooth',neckdir:'auto',inst:{type:'guitar',n:6,tun:'std',custom:null},chord:-1,ctype:'tri',pdf:{pack:'color',ink:'color',paper:'letter',orient:'land',rows:4,labels:'iv',overlay:true,chords:false,scales:SCALES.map(s=>s.id)}};
 const mod=(a,n)=>((a%n)+n)%n;
+// line icons, 24px grid, drawn in the current text colour
+const ICONS={print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+ sliders:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+ swap:'<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',
+ play:'<path d="M8 5l11 7-11 7z" fill="currentColor"/>',pause:'<path d="M8 5v14M16 5v14" stroke-width="3.2"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ arrow:'<path d="M4 12h15M13 6l6 6-6 6"/>',slide:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path class="sl" d="M4 20L20 4" stroke-width="2.4"/>'};
+const ic=(n,sz=20)=>`<svg class="ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 const pretty=s=>s.replace(/b(?=\d)/g,'♭').replace(/#/g,'♯');
 const asc=s=>s.replace(/𝄪/g,'x').replace(/𝄫/g,'bb').replace(/♯/g,'#').replace(/♭/g,'b');
 const $=id=>document.getElementById(id);
@@ -353,7 +373,7 @@ const isDark=()=>st.app==='dark'||(st.app!=='light'&&(document.documentElement.d
 let st=clone(DEF);
 try{const sv=JSON.parse(localStorage.getItem('fretatlas2')||'null');if(sv){Object.assign(st,sv);st.pdf=Object.assign(clone(DEF.pdf),sv.pdf||{});st.cp=Object.assign(clone(DEF.cp),sv.cp||{})}}catch(e){}
 {const ok=(v,set,d)=>set.includes(v)?v:d;
- st.frets=ok(+st.frets,[12,15,17,21,24],17);st.anim=ok(st.anim,['smooth','fast','off'],'smooth');st.ov=ok(st.ov,['rings','split','ghost'],'rings');
+ st.frets=ok(+st.frets,[12,15,17,21,24],17);st.anim=ok(st.anim,['smooth','fast','off'],'smooth');st.neckdir=ok(st.neckdir,['auto','across','down'],'auto');st.ov=ok(st.ov,['rings','split','ghost'],'rings');
  st.labels=ok(st.labels,['iv','note','off'],'iv');st.app=ok(st.app,['auto','light','dark'],'auto');st.ctype=ok(st.ctype,['tri','7th'],'tri');
  st.order=ok(st.order,['chrom','fourths','fifths'],'fourths');st.speed=ok(+st.speed,[2,3,5,8],3);st.pos=Math.max(0,+st.pos|0);st.chord=Number.isInteger(+st.chord)?+st.chord:-1;
  st.rootPos=Number.isFinite(+st.rootPos)?Math.round(+st.rootPos):9;st.showP=st.showP!==false;st.showS=st.showS!==false;
@@ -417,12 +437,14 @@ const spread=x=>.9+.1*Math.min(1,Math.max(0,(x-NUT)/(END-NUT)));
 const noteX=f=>f===0?NUT-36:fx(f-1)*.44+fx(f)*.56;
 const sy=(s,x)=>CY+(s-(NS-1)/2)*GAP*spread(x);
 const edge=x=>((NS-1)/2*GAP+17)*spread(x);
+let VERT=false;
+const tr=(x,y)=>VERT?` transform="rotate(-90 ${x} ${y})"`:'';
 function boardSVG(t){
   const g=t.grain,e0=edge(NUT),e1=edge(END+12);
   const poly=`${NUT-6},${CY-e0} ${END+12},${CY-e1} ${END+12},${CY+e1} ${NUT-6},${CY+e0}`;
   let frets='',inl='',strs='',nums='';
   for(let n=1;n<=MAXF;n++){const x=fx(n),e=edge(x);frets+=`<rect x="${x-1}" y="${CY-e}" width="4" height="${2*e}" fill="rgba(0,0,0,.35)"/><rect x="${x-2.6}" y="${CY-e}" width="5.2" height="${2*e}" fill="url(#fw)"/>`;
-    const m=(fx(n-1)+x)/2,big=INL.includes(n);nums+=`<text x="${m}" y="${H-8}" text-anchor="middle" font-size="${big?17:14}" font-weight="${big?700:500}" fill="currentColor" font-family="Barlow Condensed,Barlow,sans-serif">${n}</text>`;
+    const m=(fx(n-1)+x)/2,big=INL.includes(n);nums+=`<text x="${m}" y="${H-14}"${tr(m,H-20)} text-anchor="middle" dominant-baseline="middle" font-size="${big?17:14}" font-weight="${big?700:500}" fill="currentColor" font-family="Barlow Condensed,Barlow,sans-serif">${n}</text>`;
     if(big){const od=(NS%2?Math.max(.5,(NS-1)/2-.5)-.0:Math.max(1,(NS-1)/2-1.5))*GAP*spread(m),ys=n%12===0?[CY-od,CY+od]:[CY];ys.forEach(y=>inl+=`<circle cx="${m}" cy="${y}" r="${Math.min(8.5,(x-fx(n-1))*.2,GAP*.22)}" fill="url(#pearl)"/>`)}}
   const sw=SW;
   for(let s=0;s<NS;s++){const y0=sy(s,NUT),y1=sy(s,END+12),d=`M22 ${y0} L${NUT} ${y0} L${END+12} ${y1}`;
@@ -442,11 +464,12 @@ function boardSVG(t){
 <g filter="url(#sh)"><polygon points="${poly}" fill="url(#wd)"/></g>
 <g clip-path="url(#bc)"><rect x="${NUT-6}" y="0" width="${END-NUT+20}" height="${H}" filter="url(#grain)" opacity="${t.go}"/>${inl}${frets}</g>${bind}
 <rect x="${NUT-9}" y="${CY-e0-2}" width="10" height="${2*e0+4}" rx="2" fill="url(#nut)"/>
-${strs}${nums}${OPEN.map((pc,i)=>`<text x="2" y="${sy(i,NUT)+5}" font-size="${Math.min(16,GAP*.45)}" font-weight="700" fill="currentColor" font-family="Barlow Condensed,Barlow,sans-serif">${PCN[pc]}</text>`).join('')}</svg>`}
+${strs}${nums}${OPEN.map((pc,i)=>`<text x="${VERT?14:2}" y="${sy(i,NUT)+(VERT?0:5)}"${tr(14,sy(i,NUT))}${VERT?' text-anchor="middle" dominant-baseline="middle"':''} font-size="${Math.min(16,GAP*.45)}" font-weight="700" fill="currentColor" font-family="Barlow Condensed,Barlow,sans-serif">${PCN[pc]}</text>`).join('')}</svg>`}
 
 /* ---------- UI build ---------- */
+document.querySelectorAll('[data-ic]').forEach(e=>{e.outerHTML=ic(e.dataset.ic,+(e.dataset.sz||20))});
 const keysEl=$('keys');
-keysEl.innerHTML=`<button class="k nav" id="prev" aria-label="Previous key">‹</button>`+KEYS.map((k,i)=>`<button class="k" data-k="${i}">${k}</button>`).join('')+`<button class="k nav" id="next" aria-label="Next key">›</button><span class="gap"></span><button class="k play" id="play" aria-pressed="false">▶ Cycle</button><select class="mini" id="order" aria-label="Cycle order">${Object.entries(ORDERS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select><select class="mini" id="speed" aria-label="Seconds per key">${[2,3,5,8].map(s=>`<option value="${s}">${s} s per key</option>`).join('')}</select>`;
+keysEl.innerHTML=`<button class="k nav" id="prev" aria-label="Previous key">${ic("left")}</button>`+KEYS.map((k,i)=>`<button class="k" data-k="${i}">${k}</button>`).join('')+`<button class="k nav" id="next" aria-label="Next key">${ic("right")}</button><span class="gap"></span><button class="k play" id="play" aria-pressed="false" aria-label="Cycle through keys" title="Cycle through keys">${ic("play")}</button><select class="mini" id="order" aria-label="Cycle order">${Object.entries(ORDERS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select><select class="mini" id="speed" aria-label="Seconds per key">${[2,3,5,8].map(s=>`<option value="${s}">${s} s per key</option>`).join('')}</select>`;
 const opts=()=>{let h='',g='';for(const s of SCALES){if(s.g!==g){if(g)h+='</optgroup>';g=s.g;h+=`<optgroup label="${g}">`}h+=`<option value="${s.id}">${s.n}</option>`}return h+'</optgroup>'};
 $('selP').innerHTML=opts();$('selS').innerHTML='<option value="none">None</option>'+opts();
 // seg(el, items, getter, setter, fmt)
@@ -467,6 +490,7 @@ $('segStrings').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.i
 $('selTun').onchange=e=>{const v=e.target.value;if(v==='custom')st.inst.custom=[...curMidi()];st.inst.tun=v;applyInst();curBoard=null;st.pos=0;update()};
 $('tunEd').onchange=e=>{const c=e.target.closest('select[data-i]');if(!c)return;const m=[...curMidi()];m[+c.dataset.i]=+c.value;st.inst.custom=m;st.inst.tun='custom';applyInst();curBoard=null;st.pos=0;update()};
 seg($('segCType'),{tri:'Triads','7th':'7ths'},()=>st.ctype,v=>{st.ctype=v});
+seg($('segDir'),{auto:'Auto',across:'Across',down:'Down the page'},...S_('neckdir'));
 seg($('segAnim'),{smooth:'Smooth',fast:'Fast',off:'Off'},...S_('anim'));
 seg($('segFrets'),{12:'12',15:'15',17:'17',21:'21',24:'24'},()=>String(st.frets),v=>{st.frets=+v;MAXF=+v;setT();curBoard=null;st.pos=0});
 seg($('segTheme'),Object.fromEntries(Object.entries(THEMES).map(([k,t])=>[k,t.n])),()=>st.theme,v=>{st.theme=v},(k,v)=>{const t=THEMES[k];return `<span class="sw"><i style="background:linear-gradient(${t.wood[0]},${t.wood[2]})"><u style="background:${t.p}"></u><u style="background:${t.s}"></u></i>${v}</span>`});
@@ -500,7 +524,7 @@ function applyColors(){
    const parts=gaps.map((g,i)=>g==null?`${nm[i]} has no hue (grey)`:`${g}° from the ${nm[i]}`),low=gaps.some(g=>g!=null&&g<60);
    $('hueNote').textContent=`Chord colour: ${parts.join(', ')}. ${low?'That is close on the colour wheel, so chord tones may be hard to tell apart.':'Far enough apart to tell chord tones from scale notes.'}`}}
 function drawBoard(){
-  const key=st.theme+MAXF+MIDI.join();
+  const key=st.theme+MAXF+MIDI.join()+VERT;
   if(curBoard!==key){$('svgbox').innerHTML=boardSVG(THEMES[st.theme]);curBoard=key;for(const el of dots.values())el.remove();dots.clear();layer.style.setProperty('--d',Math.min(2.4,(fx(MAXF)-fx(MAXF-1))/12*.86,GAP*.9*.8/12)+'cqw')}
   neck.dataset.ov=st.ov;
   const r=root(),P=SC[st.prim],S=st.sec==='none'?null:SC[st.sec];
@@ -524,8 +548,8 @@ function drawBoard(){
 function strip(P,S,r){
   const pm=labMap(P),sm=S?labMap(S):null,ps=spell(P,r),ss=S?spell(S,r):null;
   let h=`<div class="h lab"></div>`+GEN.map((g,iv)=>`<div class="h">${pretty((pm.get(iv)||sm?.get(iv))||g)}</div>`).join('');
-  h+=`<div class="lab">${P.n.replace(/ \(.*/,'')}</div>`+GEN.map((g,iv)=>`<div class="${pm.has(iv)?'fp':'e'}">${pm.has(iv)?'●':''}</div>`).join('');
-  if(S)h+=`<div class="lab">${S.n.replace(/ \(.*/,'')}</div>`+GEN.map((g,iv)=>`<div class="${sm.has(iv)?'fs':'e'}">${sm.has(iv)?'●':''}</div>`).join('');
+  h+=`<div class="lab">${P.n.replace(/ \(.*/,'')}</div>`+GEN.map((g,iv)=>`<div class="${pm.has(iv)?'fp':'e'}">${pm.has(iv)?'<i class="pip"></i>':''}</div>`).join('');
+  if(S)h+=`<div class="lab">${S.n.replace(/ \(.*/,'')}</div>`+GEN.map((g,iv)=>`<div class="${sm.has(iv)?'fs':'e'}">${sm.has(iv)?'<i class="pip"></i>':''}</div>`).join('');
   h+=`<div class="lab">Note</div>`+GEN.map((g,iv)=>`<div class="nn">${ps.get(iv)||ss?.get(iv)||''}</div>`).join('');
   return h}
 const RELN={'Rel. major':'Relative major','Rel. minor':'Relative minor','Parent major':'Parent major','Parent h. minor':'Parent harmonic minor'};
@@ -559,7 +583,7 @@ function renderSteps(){const r=root(),P=SC[st.prim];
   $('steps').innerHTML=STEPS.map(([a,b,why],i)=>{const A=SC[a],Bs=SC[b],sh=stepShift(P,A),k=mod(r+sh,12),sp=spell(Bs,k),pa=new Set(A.iv),pb=new Set(Bs.iv);
     const add=Bs.iv.filter(v=>!pa.has(v)).map(v=>sp.get(v)),drop=A.iv.filter(v=>!pb.has(v)).map(v=>spell(A,k).get(v));
     const on=st.prim===a&&st.sec===b&&sh===0;
-    return `<button class="step" data-i="${i}" aria-pressed="${on}"><b>${A.n} → ${Bs.n.replace(/ \(.*/,'')}</b><span>${why}</span><em>${add.length?'+ '+add.join(' '):''}${drop.length?'  − '+drop.join(' '):''}</em></button>`}).join('')}
+    return `<button class="step" data-i="${i}" aria-pressed="${on}"><b>${A.n} ${ic('arrow',16)} ${Bs.n.replace(/ \(.*/,'')}</b><span>${why}</span><em>${add.length?'+ '+add.join(' '):''}${drop.length?'  − '+drop.join(' '):''}</em></button>`}).join('')}
 function applyStep(i){const[a,b]=STEPS[i],P=SC[st.prim],A=SC[a],sh=stepShift(P,A),delta=mod(sh+6,12)-6;
   if(delta){const moved=new Map();for(const[id,el]of dots){const[x,k]=id.split(':');moved.set(x+':'+(+k-delta),el)}dots.clear();for(const[k,v]of moved)dots.set(k,v);st.rootPos+=delta}
   st.prim=a;st.sec=b;st.showP=st.showS=true;st.pos=Math.min(st.pos,boxes(A,root()).length);st.chord=-1;stop();update()}
@@ -578,7 +602,7 @@ function relSwap(){const{sh,np,ns,S,nr}=relInfo();if(!np)return;
 let timer=null;
 function setKey(pc){const d=mod(pc-root()+6,12)-6;st.rootPos+=d;if(Math.abs(st.rootPos)>48)st.rootPos=pc;update()}
 function update(){
-  applyColors();
+  applyColors();layoutNeck();
   const r=root(),P=SC[st.prim],S=st.sec==='none'?null:SC[st.sec],ps=spell(P,r);
   const nPos=boxes(P,r).length;if(st.pos>nPos)st.pos=0;
   keysEl.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===r));
@@ -586,10 +610,10 @@ function update(){
   $('qP').className='q '+P.q;$('qP').textContent=QN[P.q];
   $('qS').className='q '+(S?S.q:'');$('qS').textContent=S?QN[S.q]:'';$('qS').style.display=S?'':'none';
   $('segPos').innerHTML=['All',...Array.from({length:nPos},(_,i)=>i+1)].map((v,i)=>`<button data-v="${i}" aria-pressed="${st.pos===i}">${v}</button>`).join('');
-  $('segPos').onclick=e=>{const b=e.target.closest('button');if(b){st.pos=+b.dataset.v;update()}};
+  $('segPos').onclick=e=>{const b=e.target.closest('button');if(b){st.pos=+b.dataset.v;update();if(VERT&&st.pos)setTimeout(()=>win.scrollIntoView({block:'center',behavior:'smooth'}),60)}};
   for(const[el,get]of segs){const v=get();el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
   renderPals();
-  for(const[id,on]of[['tgP',st.showP],['tgS',st.showS]]){const b=$(id);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Shown':'Hidden'}
+  for(const[id,on]of[['tgP',st.showP],['tgS',st.showS]]){const b=$(id);b.setAttribute('aria-pressed',on);b.title=(on?'Hide':'Show')+(id==='tgP'?' the primary scale':' the secondary scale')}
   $('tgS').disabled=!S;
   const w=drawBoard(),K=KEYS[r],box=w.box;
   const nm=s=>s.n.toLowerCase().replace(/\b(ionian|aeolian|dorian|phrygian|lydian|mixolydian|locrian)\b/g,m=>m[0].toUpperCase()+m.slice(1));
@@ -627,23 +651,23 @@ keysEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.k){stop();setKey(+b.dataset.k)}else if(b.id==='prev'){stop();setKey(root()-1)}else if(b.id==='next'){stop();setKey(root()+1)}else if(b.id==='play'){timer?stop():start()}};
 $('order').onchange=e=>{st.order=e.target.value;save();if(timer){stop();start()}};
 $('speed').onchange=e=>{st.speed=+e.target.value;save();if(timer){stop();start()}};
-function start(){const step=ORDERS[st.order][1];timer=setInterval(()=>setKey(root()+step),st.speed*1000);$('play').setAttribute('aria-pressed','true');$('play').textContent='❚❚ Pause'}
-function stop(){if(timer)clearInterval(timer);timer=null;$('play').setAttribute('aria-pressed','false');$('play').textContent='▶ Cycle'}
+function start(){const step=ORDERS[st.order][1];timer=setInterval(()=>setKey(root()+step),st.speed*1000);$('play').setAttribute('aria-pressed','true');$('play').innerHTML=ic('pause');$('play').setAttribute('aria-label','Stop cycling')}
+function stop(){if(timer)clearInterval(timer);timer=null;$('play').setAttribute('aria-pressed','false');$('play').innerHTML=ic('play');$('play').setAttribute('aria-label','Cycle through keys')}
 $('selP').onchange=e=>{st.prim=e.target.value;st.pos=0;update()};
 $('selS').onchange=e=>{st.sec=e.target.value;update()};
 $('swap').onclick=()=>{if(st.sec==='none')return;[st.prim,st.sec]=[st.sec,st.prim];st.pos=0;update()};
 /* drag a note: the whole shape follows, fret by fret, and the key changes with it */
 {let drag=null;
- const fretAt=cx=>{const b=neck.getBoundingClientRect(),x=(cx-b.left)/b.width*W;let best=0,bd=1e9;for(let f=0;f<=MAXF;f++){const dd=Math.abs(noteX(f)-x);if(dd<bd){bd=dd;best=f}}return best};
+ const fretAt=(cx,cy)=>{const b=neck.getBoundingClientRect(),x=VERT?(cy-b.top)/b.height*W:(cx-b.left)/b.width*W;let best=0,bd=1e9;for(let f=0;f<=MAXF;f++){const dd=Math.abs(noteX(f)-x);if(dd<bd){bd=dd;best=f}}return best};
  layer.addEventListener('pointerdown',e=>{const el=e.target.closest('.dot');if(!el||e.button>0)return;stop();
-   drag={id:e.pointerId,f0:fretAt(e.clientX),applied:0,k0:root()};layer.setPointerCapture(e.pointerId);neck.classList.add('drag');moveTag(e);e.preventDefault()});
- layer.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dl=fretAt(e.clientX)-drag.f0;
+   drag={id:e.pointerId,f0:fretAt(e.clientX,e.clientY),applied:0,k0:root()};layer.setPointerCapture(e.pointerId);neck.classList.add('drag');moveTag(e);e.preventDefault()});
+ layer.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dl=fretAt(e.clientX,e.clientY)-drag.f0;
    if(dl!==drag.applied){st.rootPos+=dl-drag.applied;drag.applied=dl;update()}moveTag(e)});
  const end=e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;neck.classList.remove('drag')};
  layer.addEventListener('pointerup',end);layer.addEventListener('pointercancel',end);
  function moveTag(e){const b=neck.getBoundingClientRect(),t=$('dragtag'),P=SC[st.prim],ri=sameSet(P.iv,P.rel[0]),rn=spell(P,root()).get(P.rel[0]);
    t.style.left=Math.max(60,Math.min(b.width-60,e.clientX-b.left))+'px';
-   t.textContent=`${drag.k0===root()?'':KEYS[drag.k0]+' → '}${KEYS[root()]} ${P.n.toLowerCase()}${ri?' · '+rn+' '+ri.n.toLowerCase():''}`}}
+   t.textContent=`${drag.k0===root()?'':KEYS[drag.k0]+' to '}${KEYS[root()]} ${P.n.toLowerCase()}${ri?' · '+rn+' '+ri.n.toLowerCase():''}`}}
 $('steps').onclick=e=>{const b=e.target.closest('[data-i]');if(b)applyStep(+b.dataset.i)};
 $('segChord').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;st.chord=+b.dataset.c;update()};
 $('tgP').onclick=()=>{st.showP=!st.showP;update()};
@@ -699,13 +723,13 @@ function drawPack(d){
   const F=c=>d.setFillColor(c[0],c[1],c[2]),D=c=>d.setDrawColor(c[0],c[1],c[2]),Tc=c=>d.setTextColor(c[0],c[1],c[2]);
   const font=(sz,w)=>{d.setFont('helvetica',w||'normal');d.setFontSize(sz)};
   const r=root(),{P,others,pages:total}=packPlan(),ps=spell(P,r),lab=st.pdf.labels;let page=0,hidAny=false;
-  function shp(kind,cx,cy,rr,style){if(kind==='tonic')d.roundedRect(cx-rr,cy-rr,2*rr,2*rr,rr*.34,rr*.34,style);else if(kind==='rel'){const q=rr*1.12;d.lines([[q,q],[-q,q],[-q,-q]],cx,cy-q,[1,1],style,true)}else d.circle(cx,cy,rr,style)}
-  const MINF=5.5;
+  function shp(kind,cx,cy,rr,style){if(kind==='tonic')d.roundedRect(cx-rr,cy-rr,2*rr,2*rr,rr*.34,rr*.34,style);else if(kind==='rel'){const a=rr*1.32,q=rr*1.04;d.lines([[a,q],[-a,q],[-a,-q]],cx,cy-q,[1,1],style,true)}else d.circle(cx,cy,rr,style)}
+  const MINF=5;
   function fitSize(n,rr){let kind=n.ct?'p':n.kind;if((bw||n.shape)&&kind==='both')kind='p';const tn=n.shape==='tonic',sz=tn?rr*.94:rr,sh=n.shape,ink=kind==='s'||kind==='drop',cap=.72;
-    const fit=f=>{font(f,'bold');const tw=d.getTextWidth(n.label),ch=f*cap;
-      if(sh==='rel'){const q=sz*1.12*(ink?.84:.77);return(2*q-ch)/tw}
+    const fit=f=>.86*fit0(f),fit0=f=>{font(f,'bold');const tw=d.getTextWidth(n.label)*1.04,ch=f*cap;
+      if(sh==='rel'){const k=ink?.84:bw?.8:.84,A=sz*1.32*k,Q=sz*1.04*k;return 1/((tw/2)/A+(ch/2)/Q)}
       if(sh==='tonic'){const h=sz*(bw&&!ink?.8:.97)*.8;return 2*h/Math.max(tw,ch)}
-      const R=kind==='both'?sz*.74*1.08:sz*(ink?.68:.82);return Math.sqrt(Math.max(0,R*R-(ch/2)**2))*2/tw};
+      const R=kind==='both'?sz*.74*1.08:sz*(ink?.8:.84);return Math.sqrt(Math.max(0,R*R-(ch/2)**2))*2/tw};
     let f=sz*1.05;for(let i=0;i<3;i++){const k=fit(f);if(k>=1)break;f*=k}return f}
   function dot(n,cx,cy,rr){
     if(n.fade){F(C.fadec);d.circle(cx,cy,rr*.42,'F');return}
@@ -716,8 +740,8 @@ function drawPack(d){
     else if(kind==='both'){F(C.S);shp(n.shape,cx,cy,sz,'F');F(C.P);shp(n.shape,cx,cy,sz*.74,'F')}
     else if(kind==='p'){F(C.P);shp(n.shape,cx,cy,sz,'F')}
     else if(kind==='drop'){F([255,255,255]);D(C.P);d.setLineWidth(rr*.16);d.setLineDashPattern([rr*.34,rr*.24],0);shp(n.shape,cx,cy,n.shape==='rel'?sz:sz*.9,'FD');d.setLineDashPattern([],0);tcol=C.pT}
-    else{const dm=n.shape==='rel';F([255,255,255]);D(C.S);d.setLineWidth(rr*(dm?.16:bw?.2:.24));shp(n.shape,cx,cy,dm?sz:sz*.9,'FD');tcol=C.sT}
-    if(n.shape==='rel'&&(kind==='p'||kind==='both')){d.setLineWidth(rr*.11);D(bw?[255,255,255]:C.ink);shp('rel',cx,cy,sz*(bw?.84:.97),'S')}
+    else{const dm=n.shape==='rel';F([255,255,255]);D(C.S);d.setLineWidth(rr*(bw?.14:.17));shp(n.shape,cx,cy,dm?sz:sz*.94,'FD');tcol=C.sT}
+    if(n.shape==='rel'&&(kind==='p'||kind==='both')){d.setLineWidth(rr*.11);D(bw?[255,255,255]:C.ink);shp('rel',cx,cy,sz*(bw?.9:.97),'S')}
     if(tn){d.setLineWidth(rr*.13);D(bw?(kind==='s'?C.ink:[255,255,255]):C.ink);shp('tonic',cx,cy,sz*(bw&&kind!=='s'?.8:.97),'S')}
     if(n.label){const f=fitSize(n,rr);font(f,'bold');Tc(tcol);d.text(n.label,cx,cy+f*.04,{align:'center',baseline:'middle'})}}
   function board(x,y,w,h,lo,hi,real,notes,o){
@@ -733,7 +757,7 @@ function drawPack(d){
     for(let i=0;i<NS;i++){D(C.str);d.setLineWidth((bw?.25:.3)+SW[i]*(bw?.12:.16));d.line(lo===0?x+2:x,y+gap*(i+.5),x+w,y+gap*(i+.5))}
     if(lo===0){font(Math.min(7,gap*.6),'bold');Tc(C.mut);for(let i=0;i<NS;i++)d.text(asc(PCN[OPEN[i]]),x-3,y+gap*(i+.5),{align:'right',baseline:'middle'})}
     for(const f of fr){if(f===0)continue;const m=(B[f][0]+B[f][1])/2,big=INL.includes(f);font(o.ns||7.5,big?'bold':'normal');Tc(big?C.ink:C.mut);d.text(String(f),m,y+h+(o.ns||7.5)+2,{align:'center'})}
-    const rad=n=>{const[l,rr]=B[n.f];return Math.min(gap*.44,(rr-l)*.4,o.rmax||99)};
+    const rad=n=>{const[l,rr]=B[n.f];return Math.min(gap*.47,(rr-l)*.4,o.rmax||99)};
     const hide=notes.some(n=>n.label&&fitSize(n,rad(n))<MINF);if(hide)hidAny=true;
     for(const n of notes){const[l,rr]=B[n.f];dot(hide?{...n,label:''}:n,(l+rr)/2,y+gap*(n.s+.5),rad(n))}
     return hide}
@@ -768,7 +792,7 @@ function drawPack(d){
       if(rowsMode){const rl=M+51;D(C.ink);d.setLineWidth(.8);d.line(M,rl,PW-M,rl)}
       chs.slice(pg*N,pg*N+N).forEach((ch,i)=>{const y=top+i*rh;
         const notes=collect(K,null,r,0,MAXF,{showP:true,showS:false,labels:lab,ascii:true,chord:ch}).map(n=>n.ct?{...n,kind:'p',shape:n.ct==='1'?'tonic':''}:{...n,label:'',fade:true});
-        const bh=rh-30;board(M,y+13,PW-2*M,bh,0,MAXF,true,notes,{ns:7,rmax:Math.min(11,bh/NS*.44)});
+        const bh=rh-30;board(M,y+13,PW-2*M,bh,0,MAXF,true,notes,{ns:7,rmax:Math.min(11,bh/NS*.47)});
         font(12,'bold');Tc(C.ink);const t1=`${asc(ch.roman)}   ${asc(ch.name)}`;d.text(t1,M,y+8);const w1=d.getTextWidth(t1);
         font(9.5);Tc(C.mut);d.text(`${ch.notes.map(asc).join('  ')}     (${ch.tones.map(t=>ch.roles.get(t)).join('  ')})`,M+w1+14,y+8)});
       foot()}}
@@ -782,7 +806,7 @@ function drawPack(d){
       let pageHid=false;
       items.slice(pg*N,pg*N+N).forEach((S2,i)=>{const y=top+i*rh,sp=spell(S2,r);
         const notes=collect(S2,null,r,0,MAXF,{showP:true,showS:false,labels:lab,ascii:true}).map(n=>({...n,kind:S2.id===P.id||!st.pdf.overlay||pm.has(n.iv)?'p':'s'}));
-        const bh=rh-30,hid=board(M,y+13,PW-2*M,bh,0,MAXF,true,notes,{ns:7,rmax:Math.min(11,bh/NS*.44)});if(hid)pageHid=true;
+        const bh=rh-30,hid=board(M,y+13,PW-2*M,bh,0,MAXF,true,notes,{ns:7,rmax:Math.min(11,bh/NS*.47)});if(hid)pageHid=true;
         font(12,'bold');Tc(C.ink);d.text(S2.n,M,y+8);const nw=d.getTextWidth(S2.n);
         if(hid){let hx=M+nw+14;S2.iv.forEach((v,k)=>{font(10,'bold');Tc(C.ink);d.text(S2.lb[k],hx,y+8);hx+=d.getTextWidth(S2.lb[k])+3;font(10);Tc(C.mut);const nn=asc(sp.get(v));d.text(nn,hx,y+8);hx+=d.getTextWidth(nn)+11});font(9);Tc(C.mut);d.text(`·  ${S2.rel[1]}: ${asc(KEYS[mod(r+S2.rel[0],12)])}`,hx,y+8)}
         else{font(9);Tc(C.mut);d.text(fmt(S2,sp),M+nw+12,y+8)}
@@ -855,6 +879,11 @@ function renderPreview(){
   $('pvHint').textContent=doc.__hid&&st.pdf.labels!=='off'?(st.pdf.pack==='rows'?'Some dots are too small for labels at this size, so they print without them. Each row heading lists the notes. Use fewer rows to get labels back.':'Some small diagrams print without labels. The interval map on each page lists the notes.'):'';
   box.innerHTML='';doc.pages.forEach((c,i)=>{c.style.width=cssW+'px';const w=document.createElement('div');w.className='pg';w.append(c);const s=document.createElement('span');s.textContent=`Page ${i+1} of ${doc.pages.length}`;w.append(s);box.append(w)})}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyColors());
+function layoutNeck(){const want=st.neckdir==='down'||(st.neckdir!=='across'&&innerWidth<900&&innerHeight>innerWidth);
+  document.body.classList.toggle('vert',want);
+  if(want){const w=Math.min($('neckbox').parentElement.clientWidth||innerWidth,560);$('neckbox').style.setProperty('--vw',w+'px');$('neckbox').style.setProperty('--vh',(w*W/H)+'px')}
+  if(want!==VERT){VERT=want;curBoard=null;drawBoard()}}
+addEventListener('resize',layoutNeck);addEventListener('orientationchange',()=>setTimeout(layoutNeck,200));
 addEventListener('resize',()=>{if($('pvOv').classList.contains('open'))queuePreview()});
 
 /* ---------- PDF download ---------- */
