@@ -37,7 +37,7 @@ The preview shows every page before you download. You choose the paper (Letter o
 Tick **Add chord pages** to add one row per chord of the key at the end, in either style.
 
 ### Phones and tablets
-On phones, and on tablets held upright, the neck runs down the page with the nut at the top and the low string on the left, like a chord chart. Dragging a note works up and down the neck. Choosing a position scrolls it into view. The direction can be fixed in Settings (Auto, Across, Down the page). Buttons use drawn icons, and the keyboard hints are hidden on touch screens.
+On phones, and on tablets held upright, the neck runs down the page with the nut at the top and the low string on the left, like a chord chart. Dragging a note works up and down the neck. Choosing a position scrolls it into view. A **Turn** button above the neck switches between across and down the page; the choice is remembered. The same choice is in Settings (Auto, Across, Down the page). Buttons use drawn icons, and the keyboard hints are hidden on touch screens.
 
 ## Usage
 

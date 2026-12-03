@@ -115,6 +115,7 @@ button{cursor:pointer}
 .tg{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
 .tg input{width:20px;height:20px;accent-color:var(--P)}
 .status{font:600 15px var(--bf);color:var(--mut);min-height:22px}
+.necktools{display:flex;justify-content:flex-end;margin:-4px 0 6px}.neckbox{scroll-margin-top:84px}.dirbtn{flex:none}@media(min-width:900px) and (pointer:fine){.necktools{display:none}}
 .under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;margin-top:10px}
 .eye{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;gap:6px;padding:0 10px;font-weight:600;font-size:14px;white-space:nowrap;flex:none}
 .eye .sl{display:none}.eye{width:44px;padding:0;justify-content:center}.eye[aria-pressed=false]{color:var(--mut)}.eye[aria-pressed=false] .sl{display:inline}
@@ -209,6 +210,7 @@ button{cursor:pointer}
     <div class="pick" style="--c:var(--S)"><label for="selS">Secondary</label><select id="selS"></select><span class="q" id="qS"></span><button class="eye" id="tgS" aria-pressed="true" title="Show or hide the secondary scale"><span data-ic="eye"></span></button></div>
   </div>
   <div class="relbar" id="relbar"></div>
+  <div class="necktools"><button class="bb dirbtn" id="dirBtn"><span data-ic="turn"></span><span id="dirTxt"></span></button></div>
   <div class="scroller"><div class="neckbox" id="neckbox"><div class="neck" id="neck"><div id="svgbox"></div><div id="layer"><div class="win" id="win"></div></div><div class="dragtag" id="dragtag"></div></div></div></div>
   <div class="under"><div class="leg" id="legend" aria-label="Legend"></div><div class="status" id="status"></div></div>
   <div class="chordbar"><div class="cbh"><span class="cbt" id="cbTitle">Chords in the key</span><div class="seg" id="segCType"></div></div><div class="seg chs" id="segChord" role="group" aria-label="Chord"></div></div>
@@ -351,6 +353,7 @@ const ICONS={print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="
  swap:'<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',
  play:'<path d="M8 5l11 7-11 7z" fill="currentColor"/>',pause:'<path d="M8 5v14M16 5v14" stroke-width="3.2"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',
  arrow:'<path d="M4 12h15M13 6l6 6-6 6"/>',slide:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
+ turn:'<rect x="3" y="10" width="11" height="11" rx="2"/><path d="M9 4h4a6 6 0 0 1 6 6v4"/><path d="M16 11l3 3 3-3"/>',
  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path class="sl" d="M4 20L20 4" stroke-width="2.4"/>'};
 const ic=(n,sz=20)=>`<svg class="ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 const pretty=s=>s.replace(/b(?=\d)/g,'♭').replace(/#/g,'♯');
@@ -882,7 +885,10 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyCo
 function layoutNeck(){const want=st.neckdir==='down'||(st.neckdir!=='across'&&innerWidth<900&&innerHeight>innerWidth);
   document.body.classList.toggle('vert',want);
   if(want){const w=Math.min($('neckbox').parentElement.clientWidth||innerWidth,560);$('neckbox').style.setProperty('--vw',w+'px');$('neckbox').style.setProperty('--vh',(w*W/H)+'px')}
-  if(want!==VERT){VERT=want;curBoard=null;drawBoard()}}
+  if(want!==VERT){VERT=want;curBoard=null;drawBoard()}
+  if($('dirTxt'))dirLabel()}
+function dirLabel(){const t=VERT?'Turn across':'Turn down the page';$('dirTxt').textContent=t;$('dirBtn').setAttribute('aria-label',VERT?'Show the neck across the screen':'Show the neck down the page')}
+$('dirBtn').onclick=()=>{st.neckdir=VERT?'across':'down';update();dirLabel();$('neckbox').scrollIntoView({block:'start',behavior:'smooth'})};
 addEventListener('resize',layoutNeck);addEventListener('orientationchange',()=>setTimeout(layoutNeck,200));
 addEventListener('resize',()=>{if($('pvOv').classList.contains('open'))queuePreview()});
 
