@@ -62,15 +62,22 @@ button{cursor:pointer}
 .win{position:absolute;top:2.2%;height:84%;border-radius:10px;border:2px solid color-mix(in srgb,var(--p) 80%,transparent);background:color-mix(in srgb,var(--p) 12%,transparent);transition:left var(--dur) cubic-bezier(.6,0,.2,1),width var(--dur) cubic-bezier(.6,0,.2,1),opacity .3s;pointer-events:none}
 .dot{position:absolute;width:var(--d);height:var(--d);translate:-50% -50%;transition:left var(--dur) cubic-bezier(.6,0,.2,1),top var(--dur) cubic-bezier(.6,0,.2,1),opacity .35s,scale .35s;z-index:2}
 .dot.in,.dot.out{opacity:0;scale:.3}
+.dot{cursor:grab;touch-action:none}
+.neck.drag .dot{cursor:grabbing;transition-duration:.16s,.16s,.25s,.25s}.neck.drag .win{transition-duration:.16s}
+.neck.drag .dot:not(.out) i{filter:drop-shadow(0 5px 6px rgba(0,0,0,.5))}
+.dragtag{position:absolute;top:-6px;translate:-50% -100%;background:var(--ink);color:var(--bg);font:700 15px var(--bf);padding:5px 12px;border-radius:9px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .15s;z-index:5}
+.neck.drag .dragtag{opacity:1}
 .dot i{position:absolute;inset:0;border-radius:50%;transition:border-radius .3s,rotate .3s,background .3s,box-shadow .3s,inset .3s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 .dot b{position:relative;display:grid;place-items:center;height:100%;font:700 calc(var(--d)*.42)/1 var(--cf);white-space:nowrap}
 .dot.tonic{z-index:3}
 .dot.tonic i{border-radius:26%;inset:4%}
 .neck .dot.tonic i,.leg .dot.tonic i{box-shadow:inset 0 0 0 calc(var(--d)*.11) var(--ring)!important}
-.dot.rel i{border-radius:16%;rotate:45deg;inset:10%}
+.dot.rel i{border-radius:16%;rotate:45deg;inset:8%}
 .dot b{font-size:calc(var(--d)*var(--fs,.42))}
-.dot.rel b{--fs:.33}.dot.tonic b{--fs:.38}.dot.long b{--fs:.34}.dot.rel.long b{--fs:.27}
+.dot.rel b{--fs:.32}.dot.tonic b{--fs:.38}.dot.long b{--fs:.34}.dot.rel.long b{--fs:.28}
 [data-ov=rings] .s.long b,[data-ov=ghost] .s.long b{--fs:.3}
+.dot.drop{opacity:.9}.dot.drop i{background:var(--hole)!important;box-shadow:none!important;border:calc(var(--d)*.09) dashed var(--p)}.dot.drop i::after{display:none}.dot.drop b{color:var(--p)!important;text-shadow:none!important}
+.neck .dot.rel:not(.s):not(.drop) i,.leg .dot.rel:not(.s):not(.drop) i{box-shadow:inset 0 0 0 calc(var(--d)*.09) var(--ring)!important}
 [data-ov=rings] .p i{background:var(--p)}[data-ov=rings] .p b{color:var(--pt)}
 [data-ov=rings] .s i{background:var(--hole);box-shadow:inset 0 0 0 calc(var(--d)*.12) var(--s)}[data-ov=rings] .s b{color:var(--s)}
 [data-ov=rings] .both i{background:var(--p);box-shadow:inset 0 0 0 calc(var(--d)*.13) var(--s)}[data-ov=rings] .both b{color:var(--pt)}
@@ -92,7 +99,14 @@ button{cursor:pointer}
 .sw i u{width:10px;height:10px;border-radius:50%;display:block}
 .tg{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
 .tg input{width:20px;height:20px;accent-color:var(--P)}
-.status{font:600 15px var(--bf);color:var(--mut);margin-top:10px;min-height:22px}
+.status{font:600 15px var(--bf);color:var(--mut);min-height:22px}
+.under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;margin-top:10px}
+.eye{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;gap:6px;padding:0 10px;font-weight:600;font-size:14px;white-space:nowrap;flex:none}
+.eye .sl{display:none}.eye[aria-pressed=false]{color:var(--mut)}.eye[aria-pressed=false] .sl{display:inline}
+.relbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:-4px 0 12px;font-size:15px;min-height:40px}
+.relbar .dia{width:14px;height:14px;rotate:45deg;border-radius:2px;background:var(--P);flex:none;margin:0 2px}
+.rb{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600}
+.rb:hover{border-color:var(--ink)}
 .info{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;padding-top:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
 .strip{display:grid;grid-template-columns:76px repeat(12,minmax(0,1fr));gap:3px;font:700 15px var(--cf);text-align:center;margin:6px 0 14px}
@@ -106,9 +120,9 @@ button{cursor:pointer}
 .facts li{padding-left:16px;position:relative}
 .facts li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--c,var(--mut))}
 .tip{color:var(--mut);margin:12px 0 0;font-style:italic}
-.leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px;margin:6px 0 0;font-size:15px}
-.leg div{display:flex;gap:10px;align-items:center}
-.lg{position:relative;width:26px;height:26px;flex:none;--d:26px}
+.leg{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}
+.leg div{display:flex;gap:8px;align-items:center}
+.lg{position:relative;width:24px;height:24px;flex:none;--d:24px}
 .go{height:50px;border-radius:12px;border:0;background:var(--P);color:var(--Pt);font:700 18px var(--cf);padding:0 20px}
 .go:disabled{opacity:.6;cursor:wait}
 .msg{color:var(--mut);font-size:15px;margin:10px 0 0;min-height:22px}
@@ -138,7 +152,7 @@ button{cursor:pointer}
 .lnk{border:0;background:none;color:var(--S);font-weight:700;padding:6px 4px;min-height:36px}
 .pvfoot{position:sticky;bottom:-30px;background:var(--card);padding:14px 0 0;margin-top:auto}
 @media(max-width:860px){.info{grid-template-columns:minmax(0,1fr)}.pv{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.pvside{max-height:44vh;border-right:0;border-bottom:1px solid var(--line)}}
-@media(max-width:600px){.scales{grid-template-columns:minmax(0,1fr)}.swap{height:44px;width:100%}.strip{grid-template-columns:54px repeat(12,minmax(0,1fr));font-size:12px}.strip .lab{font-size:11px}.tag{display:none}.bb .t{display:none}}
+@media(max-width:600px){.eye span{display:none}.scales{grid-template-columns:minmax(0,1fr)}.swap{height:44px;width:100%}.strip{grid-template-columns:54px repeat(12,minmax(0,1fr));font-size:12px}.strip .lab{font-size:11px}.tag{display:none}.bb .t{display:none}}
 @media(prefers-reduced-motion:reduce){.dot,.win,.k{transition:none}}
 </style>
 </head>
@@ -159,19 +173,19 @@ button{cursor:pointer}
 
 <main class="band" style="padding-top:0"><div class="wrap">
   <div class="scales">
-    <div class="pick" style="--c:var(--P)"><label for="selP">Primary</label><select id="selP"></select><span class="q" id="qP"></span></div>
+    <div class="pick" style="--c:var(--P)"><label for="selP">Primary</label><select id="selP"></select><span class="q" id="qP"></span><button class="eye" id="tgP" aria-pressed="true" title="Show or hide the primary scale"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path class="sl" d="M4 20L20 4" stroke="currentColor" stroke-width="2.2"/></svg><span>Shown</span></button></div>
     <button class="swap" id="swap" title="Swap primary and secondary" aria-label="Swap primary and secondary">⇄</button>
-    <div class="pick" style="--c:var(--S)"><label for="selS">Secondary</label><select id="selS"></select><span class="q" id="qS"></span></div>
+    <div class="pick" style="--c:var(--S)"><label for="selS">Secondary</label><select id="selS"></select><span class="q" id="qS"></span><button class="eye" id="tgS" aria-pressed="true" title="Show or hide the secondary scale"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path class="sl" d="M4 20L20 4" stroke="currentColor" stroke-width="2.2"/></svg><span>Shown</span></button></div>
   </div>
-  <div class="scroller"><div class="neck" id="neck"><div id="svgbox"></div><div id="layer"><div class="win" id="win"></div></div></div></div>
-  <div class="status" id="status"></div>
+  <div class="relbar" id="relbar"></div>
+  <div class="scroller"><div class="neck" id="neck"><div id="svgbox"></div><div id="layer"><div class="win" id="win"></div></div><div class="dragtag" id="dragtag"></div></div></div>
+  <div class="under"><div class="leg" id="legend" aria-label="Legend"></div><div class="status" id="status"></div></div>
   <div class="ctrls">
     <div class="grp"><span>Position</span><div class="seg" id="segPos"></div></div>
     <div class="grp"><span>Labels</span><div class="seg" id="segLab"></div></div>
     <div class="grp"><span>Overlay design</span><div class="seg" id="segOv"></div></div>
-    <div class="grp"><span>Show</span><div style="display:flex;gap:16px"><label class="tg"><input type="checkbox" id="tgP" checked>Primary</label><label class="tg"><input type="checkbox" id="tgS" checked>Secondary</label></div></div>
   </div>
-  <p class="kbd">Keys: ← → change key · 0–7 pick a position · Space plays the key cycle · P opens print preview</p>
+  <p class="kbd">Drag any note along a string to move the whole shape to a new key. Keys: ← → change key · 0–7 pick a position · Space plays the key cycle · P opens print preview</p>
 </div></main>
 
 <section class="band" style="padding-top:0"><div class="wrap info">
@@ -182,10 +196,8 @@ button{cursor:pointer}
     <p class="tip" id="tip"></p>
   </div>
   <div class="card">
-    <h2>Reading the board</h2>
-    <div class="leg" id="legend"></div>
-    <h2 style="margin-top:22px">Print &amp; practice</h2>
-    <p style="margin:0">Preview and download a PDF for the current key. Choose the full-colour atlas, or black-and-white rows with one scale per row on a plain fretboard.</p>
+    <h2>Print &amp; practice</h2>
+    <p style="margin:0">Make a PDF for the current key. The colour atlas has one page per scale. The black-and-white version puts each scale on its own row.</p>
     <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="go" id="openPrint2">Open print preview</button></div>
   </div>
 </div></section>
@@ -202,7 +214,7 @@ button{cursor:pointer}
     <label>Secondary<input type="color" id="cS"></label>
     <label>Root ring<input type="color" id="cR"></label>
   </div>
-  <p class="note">The primary colour also becomes the FretAtlas accent across the app and in the colour PDF. Text on each dot switches between dark and light automatically.</p>
+  <p class="note">The primary colour is also used for buttons and headings, and in the colour PDF.</p>
   <h3>Overlay design</h3><div class="seg" id="segOv2"></div>
   <h3>Frets shown</h3><div class="seg" id="segFrets"></div>
   <h3>Key-change animation</h3><div class="seg" id="segAnim"></div>
@@ -240,20 +252,20 @@ const KEYLET=[0,0,1,2,2,3,3,4,5,5,6,6],LET='CDEFGAB',NAT=[0,2,4,5,7,9,11];
 const GEN=['R','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
 const INL=[3,5,7,9,12,15,17,19,21,24];
 const SCALES=[
- {id:'minpent',g:'Pentatonic & blues',n:'Minor Pentatonic',iv:[0,3,5,7,10],lb:['R','b3','4','5','b7'],q:'minor',rel:[3,'Rel. major'],tip:'The five-note backbone of rock and blues. Its five box shapes are the map every other scale hangs on.'},
- {id:'majpent',g:'Pentatonic & blues',n:'Major Pentatonic',iv:[0,2,4,7,9],lb:['R','2','3','5','6'],q:'major',rel:[9,'Rel. minor'],tip:'Same five shapes as the minor pentatonic, starting three frets lower: its relative minor sits on the 6.'},
- {id:'blues',g:'Pentatonic & blues',n:'Minor Blues',iv:[0,3,5,6,7,10],lb:['R','b3','4','b5','5','b7'],q:'minor',rel:[3,'Rel. major'],base:'minpent',tip:'Minor pentatonic plus one passing note, the b5 blue note, squeezed between the 4 and 5.'},
- {id:'majblues',g:'Pentatonic & blues',n:'Major Blues',iv:[0,2,3,4,7,9],lb:['R','2','b3','3','5','6'],q:'major',rel:[9,'Rel. minor'],base:'majpent',tip:'Major pentatonic with the b3 slid up into the 3: the country and soul sound.'},
- {id:'ionian',g:'Modes of the major scale',n:'Major (Ionian)',iv:[0,2,4,5,7,9,11],lb:['R','2','3','4','5','6','7'],q:'major',rel:[9,'Rel. minor'],tip:'Major pentatonic plus the 4 and 7: the two half-steps that give major its pull home.'},
- {id:'dorian',g:'Modes of the major scale',n:'Dorian',iv:[0,2,3,5,7,9,10],lb:['R','2','b3','4','5','6','b7'],q:'minor',rel:[10,'Parent major'],tip:'The bright minor. Minor pentatonic plus 2 and a natural 6; that 6 is the Dorian signature.'},
- {id:'phrygian',g:'Modes of the major scale',n:'Phrygian',iv:[0,1,3,5,7,8,10],lb:['R','b2','b3','4','5','b6','b7'],q:'minor',rel:[8,'Parent major'],tip:'The dark, Spanish-flavoured minor. The b2 one fret above the root is its signature.'},
- {id:'lydian',g:'Modes of the major scale',n:'Lydian',iv:[0,2,4,6,7,9,11],lb:['R','2','3','#4','5','6','7'],q:'major',rel:[7,'Parent major'],tip:'Major with a raised #4: dreamy and floating. Its parent major starts on the 5.'},
- {id:'mixolydian',g:'Modes of the major scale',n:'Mixolydian',iv:[0,2,4,5,7,9,10],lb:['R','2','3','4','5','6','b7'],q:'major',rel:[5,'Parent major'],tip:'Major with a b7, the dominant-chord sound. Mix it with minor pentatonic for classic blues-rock.'},
- {id:'aeolian',g:'Modes of the major scale',n:'Natural Minor (Aeolian)',iv:[0,2,3,5,7,8,10],lb:['R','2','b3','4','5','b6','b7'],q:'minor',rel:[3,'Rel. major'],tip:'Minor pentatonic plus 2 and b6. Same notes as the major scale three frets up.'},
- {id:'locrian',g:'Modes of the major scale',n:'Locrian',iv:[0,1,3,5,6,8,10],lb:['R','b2','b3','4','b5','b6','b7'],q:'dim',rel:[1,'Parent major'],tip:'The unstable one: b2 and b5 make its tonic chord diminished. Its parent major is a fret above the root.'},
- {id:'harmmin',g:'Minor family',n:'Harmonic Minor',iv:[0,2,3,5,7,8,11],lb:['R','2','b3','4','5','b6','7'],q:'minor',rel:[3,'Rel. major'],tip:'Natural minor with the b7 raised to 7, leaving a wide b6-to-7 gap: the classical, exotic sound.'},
- {id:'melmin',g:'Minor family',n:'Melodic Minor',iv:[0,2,3,5,7,9,11],lb:['R','2','b3','4','5','6','7'],q:'minor',rel:[3,'Rel. major'],tip:'A major scale with only the 3 flattened. The jazz minor.'},
- {id:'phrdom',g:'Minor family',n:'Phrygian Dominant',iv:[0,1,4,5,7,8,10],lb:['R','b2','3','4','5','b6','b7'],q:'major',rel:[5,'Parent h. minor'],tip:'Fifth mode of harmonic minor: a major 3 with a b2. Flamenco and metal favourite.'}
+ {id:'minpent',g:'Pentatonic & blues',n:'Minor Pentatonic',iv:[0,3,5,7,10],lb:['R','b3','4','5','b7'],q:'minor',rel:[3,'Rel. major'],tip:'Five notes: R, b3, 4, 5, b7. Learn its five shapes first. Every other scale here is built on top of them.'},
+ {id:'majpent',g:'Pentatonic & blues',n:'Major Pentatonic',iv:[0,2,4,7,9],lb:['R','2','3','5','6'],q:'major',rel:[9,'Rel. minor'],tip:'Same notes as the minor pentatonic built on its 6. C major pentatonic and A minor pentatonic share all five notes.'},
+ {id:'blues',g:'Pentatonic & blues',n:'Minor Blues',iv:[0,3,5,6,7,10],lb:['R','b3','4','b5','5','b7'],q:'minor',rel:[3,'Rel. major'],base:'minpent',tip:'Minor pentatonic plus the b5. Use the b5 as a passing note between the 4 and the 5.'},
+ {id:'majblues',g:'Pentatonic & blues',n:'Major Blues',iv:[0,2,3,4,7,9],lb:['R','2','b3','3','5','6'],q:'major',rel:[9,'Rel. minor'],base:'majpent',tip:'Major pentatonic plus the b3. Slide or hammer on from the b3 to the 3.'},
+ {id:'ionian',g:'Modes of the major scale',n:'Major (Ionian)',iv:[0,2,4,5,7,9,11],lb:['R','2','3','4','5','6','7'],q:'major',rel:[9,'Rel. minor'],tip:'Major pentatonic plus the 4 and the 7.'},
+ {id:'dorian',g:'Modes of the major scale',n:'Dorian',iv:[0,2,3,5,7,9,10],lb:['R','2','b3','4','5','6','b7'],q:'minor',rel:[10,'Parent major'],tip:'Minor pentatonic plus the 2 and the 6. The 6 is what makes it sound different from natural minor.'},
+ {id:'phrygian',g:'Modes of the major scale',n:'Phrygian',iv:[0,1,3,5,7,8,10],lb:['R','b2','b3','4','5','b6','b7'],q:'minor',rel:[8,'Parent major'],tip:'Minor pentatonic plus the b2 and the b6. The b2 sits one fret above the root.'},
+ {id:'lydian',g:'Modes of the major scale',n:'Lydian',iv:[0,2,4,6,7,9,11],lb:['R','2','3','#4','5','6','7'],q:'major',rel:[7,'Parent major'],tip:'Major pentatonic plus the #4 and the 7. The #4 is the one note that differs from the major scale.'},
+ {id:'mixolydian',g:'Modes of the major scale',n:'Mixolydian',iv:[0,2,4,5,7,9,10],lb:['R','2','3','4','5','6','b7'],q:'major',rel:[5,'Parent major'],tip:'Major pentatonic plus the 4 and the b7. Fits dominant 7 chords.'},
+ {id:'aeolian',g:'Modes of the major scale',n:'Natural Minor (Aeolian)',iv:[0,2,3,5,7,8,10],lb:['R','2','b3','4','5','b6','b7'],q:'minor',rel:[3,'Rel. major'],tip:'Minor pentatonic plus the 2 and the b6. Same notes as the major scale built on its b3.'},
+ {id:'locrian',g:'Modes of the major scale',n:'Locrian',iv:[0,1,3,5,6,8,10],lb:['R','b2','b3','4','b5','b6','b7'],q:'dim',rel:[1,'Parent major'],tip:'Has a b2 and a b5, so the chord on its root is diminished. Mostly used over m7b5 chords.'},
+ {id:'harmmin',g:'Minor family',n:'Harmonic Minor',iv:[0,2,3,5,7,8,11],lb:['R','2','b3','4','5','b6','7'],q:'minor',rel:[3,'Rel. major'],tip:'Natural minor with the 7 raised. There is a three-fret gap between the b6 and the 7.'},
+ {id:'melmin',g:'Minor family',n:'Melodic Minor',iv:[0,2,3,5,7,9,11],lb:['R','2','b3','4','5','6','7'],q:'minor',rel:[3,'Rel. major'],tip:'Natural minor with the 6 and 7 raised. Or: a major scale with a b3.'},
+ {id:'phrdom',g:'Minor family',n:'Phrygian Dominant',iv:[0,1,4,5,7,8,10],lb:['R','b2','3','4','5','b6','b7'],q:'major',rel:[5,'Parent h. minor'],tip:'The 5th mode of harmonic minor. It has a major 3 and a b2.'}
 ];
 const SC=Object.fromEntries(SCALES.map(s=>[s.id,s]));
 const QN={major:'Major',minor:'Minor',dim:'Diminished'};
@@ -301,7 +313,7 @@ function collect(P,S,r,lo,hi,o){
   for(let s=0;s<6;s++)for(let f=lo;f<=hi;f++){
     const pc=(OPEN[s]+f)%12,iv=mod(pc-r,12),inP=o.showP&&pm.has(iv),inS=!!S&&o.showS&&sm.has(iv);
     if(!inP&&!inS)continue;
-    const kind=inP&&inS?'both':inP?'p':'s';
+    const kind=inP&&inS?'both':inP?(S&&o.showS?'drop':'p'):'s';
     const shape=iv===0?'tonic':((inP&&iv===P.rel[0])||(inS&&iv===S.rel[0]))?'rel':'';
     let label=o.labels==='off'?'':o.labels==='note'?(inP?ps:ss).get(iv):(inP?pm:sm).get(iv);
     label=o.ascii?asc(label):pretty(label);
@@ -406,11 +418,21 @@ function strip(P,S,r){
   if(S)h+=`<div class="lab">${S.n.replace(/ \(.*/,'')}</div>`+GEN.map((g,iv)=>`<div class="${sm.has(iv)?'fs':'e'}">${sm.has(iv)?'●':''}</div>`).join('');
   h+=`<div class="lab">Note</div>`+GEN.map((g,iv)=>`<div class="nn">${ps.get(iv)||ss?.get(iv)||''}</div>`).join('');
   return h}
-function legend(){
+const RELN={'Rel. major':'Relative major','Rel. minor':'Relative minor','Parent major':'Parent major','Parent h. minor':'Parent harmonic minor'};
+function legend(P,S,r){
   const c=colors(),sty=`--p:${c.p};--pt:${onC(c.p)};--s:${c.s};--st:${onC(c.s)};--hole:${c.hole};--ring:${c.ring}`;
   const it=(cls,txt)=>`<div><span class="lg dot ${cls}" style="translate:0 0;position:relative;${sty}"><i></i></span>${txt}</div>`;
+  const ps=spell(P,r),sn=S?S.n.replace(/ \(.*/,''):'',show=S&&st.showS;
   $('legend').dataset.ov=st.ov;
-  $('legend').innerHTML=it('p','Primary only')+it('s','Secondary only')+it('both','In both scales')+it('p tonic','Tonic (root)')+it('p rel','Relative / parent root')}
+  $('legend').innerHTML=(show?it('both','In both')+it('s','Added by '+sn)+(st.showP?it('drop','Dropped by '+sn):''):it('p',P.n))+it('p tonic',`Root (${KEYS[r]})`)+it('p rel',`${RELN[P.rel[1]]} (${ps.get(P.rel[0])})`)}
+function sameSet(iv,sh){const t=iv.map(v=>mod(v-sh,12)).sort((a,b)=>a-b).join();return SCALES.find(x=>[...x.iv].sort((a,b)=>a-b).join()===t)||null}
+function relInfo(){const r=root(),P=SC[st.prim],S=st.sec==='none'?null:SC[st.sec],sh=P.rel[0],np=sameSet(P.iv,sh);
+  return{sh,np,ns:S?sameSet(S.iv,sh):null,S,nr:mod(r+sh,12)}}
+function relSwap(){const{sh,np,ns,S,nr}=relInfo();if(!np)return;
+  const delta=mod(sh+6,12)-6;
+  // keep every dot where it is: same frets, new root
+  const moved=new Map();for(const[id,el]of dots){const[a,k]=id.split(':');moved.set(a+':'+(+k-delta),el)}dots.clear();for(const[k,v]of moved)dots.set(k,v);
+  st.rootPos+=delta;st.prim=np.id;st.sec=S?(ns?ns.id:'none'):'none';st.pos=0;stop();update()}
 
 let timer=null;
 function setKey(pc){const d=mod(pc-root()+6,12)-6;st.rootPos+=d;if(Math.abs(st.rootPos)>48)st.rootPos=pc;update()}
@@ -426,25 +448,30 @@ function update(){
   $('segPos').onclick=e=>{const b=e.target.closest('button');if(b){st.pos=+b.dataset.v;update()}};
   for(const[el,get]of segs){const v=get();el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
   renderPals();
-  $('tgP').checked=st.showP;$('tgS').checked=st.showS;
+  for(const[id,on]of[['tgP',st.showP],['tgS',st.showS]]){const b=$(id);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Shown':'Hidden'}
+  $('tgS').disabled=!S;
   const w=drawBoard(),K=KEYS[r];
   const nm=s=>s.n.toLowerCase().replace(/\b(ionian|aeolian|dorian|phrygian|lydian|mixolydian|locrian)\b/g,m=>m[0].toUpperCase()+m.slice(1));
   $('title').innerHTML=`${K} <span class="p">${nm(P)}</span>`+(S?` <span class="s">+ ${S.n}</span>`:'');
   const relName=ps.get(P.rel[0]);
-  $('subtitle').textContent=`${P.n}: ${P.lb.map(pretty).join(' ')}  ·  ${P.iv.map(v=>ps.get(v)).join(' ')}  ·  ${P.rel[1]}: ${relName}`;
+  $('subtitle').textContent=`${P.n}: ${P.lb.map(pretty).join(' ')}  ·  ${P.iv.map(v=>ps.get(v)).join(' ')}`;
+  {const ri=relInfo(),rn=RELN[P.rel[1]];let h=`<span class="dia" aria-hidden="true"></span><span><b>${relName}</b> is the ${rn.toLowerCase()} of ${K} ${nm(P)}.`;
+   if(ri.np){h+=` ${relName} ${nm(ri.np)} uses the same notes.</span><button class="rb" id="relGo" title="Keeps every dot in place and moves the root to ${relName}${S&&!ri.ns?'. The secondary scale has no match from '+relName+' and will be turned off':''}">Play it from ${relName}</button>`}
+   else h+='</span>';
+   $('relbar').innerHTML=h;const g=$('relGo');if(g)g.onclick=relSwap}
   $('status').textContent=st.pos>0?`Position ${st.pos} of ${nPos} · frets ${w.lo}–${w.hi} · ${P.base?SC[P.base].n+' box shape':(P.iv.length===5?'two notes per string':'three notes per string')}`:`Full neck · frets 0–${MAXF}`;
   $('strip').innerHTML=strip(P,S,r);
   const f=[];
   if(S){const ss=spell(S,r),pS=new Set(P.iv),sS=new Set(S.iv);
     const add=S.iv.filter(v=>!pS.has(v)),miss=P.iv.filter(v=>!sS.has(v)),sh=P.iv.filter(v=>sS.has(v));
     $('rdTitle').textContent=`${S.n} over ${P.n.toLowerCase()} in ${K}`;
-    f.push([`<b>${S.n}</b> adds ${add.length?add.map(v=>`${pretty(S.lb[S.iv.indexOf(v)])} (${ss.get(v)})`).join(', '):'nothing new'} to the ${P.n.toLowerCase()}.`,'var(--S)']);
-    f.push([miss.length?`${P.n} notes not in ${S.n}: ${miss.map(v=>`${pretty(P.lb[P.iv.indexOf(v)])} (${ps.get(v)})`).join(', ')}. Avoid or bend these when switching.`:`Every ${P.n.toLowerCase()} note is inside ${S.n}: ${sh.length} shared notes, so the primary shape is a safe skeleton.`,'var(--P)']);
-    f.push([`${S.n} is a <b>${QN[S.q].toLowerCase()}</b> scale (its 3rd is ${S.iv.includes(4)?'a major 3':'a minor ♭3'}). ${S.rel[1]}: <b>${ss.get(S.rel[0])}</b>.`,S.q==='major'?'var(--maj)':S.q==='minor'?'var(--min)':'var(--dim)']);
+    f.push([`<b>Adds:</b> ${add.length?add.map(v=>`${pretty(S.lb[S.iv.indexOf(v)])} (${ss.get(v)})`).join(', '):'nothing'}`,'var(--S)']);
+    f.push([`<b>Drops:</b> ${miss.length?miss.map(v=>`${pretty(P.lb[P.iv.indexOf(v)])} (${ps.get(v)})`).join(', ')+'. These are the dashed dots. Leave them out when you switch to '+S.n+'.':'nothing. All '+sh.length+' '+P.n.toLowerCase()+' notes are still there.'}`,'var(--P)']);
+    f.push([`${S.n} is ${S.q==='dim'?'diminished':S.q} (it has a ${S.iv.includes(4)?'3':'♭3'}). ${RELN[S.rel[1]]}: <b>${ss.get(S.rel[0])}</b>.`,S.q==='major'?'var(--maj)':S.q==='minor'?'var(--min)':'var(--dim)']);
     $('tip').textContent=S.tip}
-  else{$('rdTitle').textContent=`${P.n} in ${K}`;f.push([`${P.n} is a <b>${QN[P.q].toLowerCase()}</b> scale. ${P.rel[1]}: <b>${relName}</b>.`,'var(--P)']);f.push([`Pick a secondary scale to see the notes it adds on top.`,'var(--S)']);$('tip').textContent=P.tip}
+  else{$('rdTitle').textContent=`${P.n} in ${K}`;f.push([`${P.n} is ${P.q==='dim'?'diminished':P.q} (it has a ${P.iv.includes(4)?'3':'♭3'}). ${RELN[P.rel[1]]}: <b>${relName}</b>.`,'var(--P)']);f.push([`Pick a secondary scale to see which notes it adds and drops.`,'var(--S)']);$('tip').textContent=P.tip}
   $('facts').innerHTML=f.map(([t,c])=>`<li style="--c:${c}">${t}</li>`).join('');
-  legend();save();
+  legend(P,S,r);save();
   if($('pvOv').classList.contains('open'))queuePreview()}
 
 keysEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -456,8 +483,20 @@ function stop(){if(timer)clearInterval(timer);timer=null;$('play').setAttribute(
 $('selP').onchange=e=>{st.prim=e.target.value;st.pos=0;update()};
 $('selS').onchange=e=>{st.sec=e.target.value;update()};
 $('swap').onclick=()=>{if(st.sec==='none')return;[st.prim,st.sec]=[st.sec,st.prim];st.pos=0;update()};
-$('tgP').onchange=e=>{st.showP=e.target.checked;update()};
-$('tgS').onchange=e=>{st.showS=e.target.checked;update()};
+/* drag a note: the whole shape follows, fret by fret, and the key changes with it */
+{let drag=null;
+ const fretAt=cx=>{const b=neck.getBoundingClientRect(),x=(cx-b.left)/b.width*W;let best=0,bd=1e9;for(let f=0;f<=MAXF;f++){const dd=Math.abs(noteX(f)-x);if(dd<bd){bd=dd;best=f}}return best};
+ layer.addEventListener('pointerdown',e=>{const el=e.target.closest('.dot');if(!el||e.button>0)return;stop();
+   drag={id:e.pointerId,f0:fretAt(e.clientX),applied:0,k0:root()};layer.setPointerCapture(e.pointerId);neck.classList.add('drag');moveTag(e);e.preventDefault()});
+ layer.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dl=fretAt(e.clientX)-drag.f0;
+   if(dl!==drag.applied){st.rootPos+=dl-drag.applied;drag.applied=dl;update()}moveTag(e)});
+ const end=e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;neck.classList.remove('drag')};
+ layer.addEventListener('pointerup',end);layer.addEventListener('pointercancel',end);
+ function moveTag(e){const b=neck.getBoundingClientRect(),t=$('dragtag'),P=SC[st.prim],ri=sameSet(P.iv,P.rel[0]),rn=spell(P,root()).get(P.rel[0]);
+   t.style.left=Math.max(60,Math.min(b.width-60,e.clientX-b.left))+'px';
+   t.textContent=`${drag.k0===root()?'':KEYS[drag.k0]+' → '}${KEYS[root()]} ${P.n.toLowerCase()}${ri?' · '+rn+' '+ri.n.toLowerCase():''}`}}
+$('tgP').onclick=()=>{st.showP=!st.showP;update()};
+$('tgS').onclick=()=>{st.showS=!st.showS;update()};
 
 /* ---------- overlays ---------- */
 let lastFocus=null;
@@ -500,25 +539,28 @@ function drawPack(d){
   const[PW,PH]=paperSize(),M=30,bw=st.pdf.pack==='bw',col=colors(),port=PH>PW;
   const C=bw?{P:[18,18,18],S:[18,18,18],sT:[18,18,18],Pt:[255,255,255],ink:[18,18,18],mut:[90,90,90],board:[255,255,255],fret:[40,40,40],str:[110,110,110],inl:[205,205,205],soft:[238,238,238],maj:[18,18,18],min:[18,18,18],dim:[18,18,18]}
     :{P:rgb(deepTo(col.p,.5)),S:rgb(deepTo(col.s,.4)),sT:rgb(deep(col.s)),Pt:null,ink:[30,26,23],mut:[118,110,102],board:[250,245,236],fret:[178,168,154],str:[132,124,116],inl:[226,216,200],soft:[244,240,233],maj:[196,132,0],min:[52,84,180],dim:[110,110,110]};
+  C.pT=bw?C.ink:rgb(deep(col.p));
   if(!bw)C.Pt=rgb(onC('#'+C.P.map(v=>v.toString(16).padStart(2,'0')).join('')));
   const F=c=>d.setFillColor(c[0],c[1],c[2]),D=c=>d.setDrawColor(c[0],c[1],c[2]),Tc=c=>d.setTextColor(c[0],c[1],c[2]);
   const font=(sz,w)=>{d.setFont('helvetica',w||'normal');d.setFontSize(sz)};
   const r=root(),{P,others,pages:total}=packPlan(),ps=spell(P,r),lab=st.pdf.labels;let page=0,hidAny=false;
   function shp(kind,cx,cy,rr,style){if(kind==='tonic')d.roundedRect(cx-rr,cy-rr,2*rr,2*rr,rr*.34,rr*.34,style);else if(kind==='rel'){const q=rr*1.12;d.lines([[q,q],[-q,q],[-q,-q]],cx,cy-q,[1,1],style,true)}else d.circle(cx,cy,rr,style)}
   const MINF=5.5;
-  function fitSize(n,rr){let kind=n.kind;if(bw&&kind==='both')kind='p';const tn=n.shape==='tonic',sz=tn?rr*.94:rr,sh=n.shape,ink=kind==='s',cap=.72;
+  function fitSize(n,rr){let kind=n.kind;if((bw||n.shape)&&kind==='both')kind='p';const tn=n.shape==='tonic',sz=tn?rr*.94:rr,sh=n.shape,ink=kind==='s'||kind==='drop',cap=.72;
     const fit=f=>{font(f,'bold');const tw=d.getTextWidth(n.label),ch=f*cap;
-      if(sh==='rel'){const q=sz*1.12*(ink?.84:.86);return(2*q-ch)/tw}
+      if(sh==='rel'){const q=sz*1.12*(ink?.84:bw?.7:.7);return(2*q-ch)/tw}
       if(sh==='tonic'){const h=sz*(bw&&!ink?.8:.97)*.8;return 2*h/Math.max(tw,ch)}
       const R=kind==='both'?sz*.74*1.08:sz*(ink?.68:.82);return Math.sqrt(Math.max(0,R*R-(ch/2)**2))*2/tw};
     let f=sz*1.05;for(let i=0;i<3;i++){const k=fit(f);if(k>=1)break;f*=k}return f}
   function dot(n,cx,cy,rr){
-    let kind=n.kind;if(bw&&kind==='both')kind='p';
+    let kind=n.kind;if((bw||n.shape)&&kind==='both')kind='p';
     const tn=n.shape==='tonic',sz=tn?rr*.94:rr;
     let tcol=C.Pt;
     if(kind==='both'){F(C.S);shp(n.shape,cx,cy,sz,'F');F(C.P);shp(n.shape,cx,cy,sz*.74,'F')}
     else if(kind==='p'){F(C.P);shp(n.shape,cx,cy,sz,'F')}
+    else if(kind==='drop'){F([255,255,255]);D(C.P);d.setLineWidth(rr*.16);d.setLineDashPattern([rr*.34,rr*.24],0);shp(n.shape,cx,cy,n.shape==='rel'?sz:sz*.9,'FD');d.setLineDashPattern([],0);tcol=C.pT}
     else{const dm=n.shape==='rel';F([255,255,255]);D(C.S);d.setLineWidth(rr*(dm?.16:bw?.2:.24));shp(n.shape,cx,cy,dm?sz:sz*.9,'FD');tcol=C.sT}
+    if(n.shape==='rel'&&(kind==='p'||kind==='both')){d.setLineWidth(rr*.11);D(bw?[255,255,255]:C.ink);shp('rel',cx,cy,sz*(bw?.84:.97),'S')}
     if(tn){d.setLineWidth(rr*.13);D(bw?(kind==='s'?C.ink:[255,255,255]):C.ink);shp('tonic',cx,cy,sz*(bw&&kind!=='s'?.8:.97),'S')}
     if(n.label){const f=fitSize(n,rr);font(f,'bold');Tc(tcol);d.text(n.label,cx,cy+f*.04,{align:'center',baseline:'middle'})}}
   function board(x,y,w,h,lo,hi,real,notes,o){
@@ -572,7 +614,7 @@ function drawPack(d){
         else{font(9);Tc(C.mut);d.text(fmt(S2,sp),M+nw+12,y+8)}
         font(7.5,'bold');const qt=QN[S2.q].toUpperCase(),qw=d.getTextWidth(qt)+12;D(C.ink);d.setLineWidth(.8);d.roundedRect(PW-M-qw,y-2,qw,13,6.5,6.5,'S');Tc(C.ink);d.text(qt,PW-M-qw/2,y+4.5,{align:'center',baseline:'middle'});
       });
-      if(pageHid){font(8.5,'italic');Tc(C.mut);d.text(`Dots too small for text at ${N} rows per page: read each row's notes from its heading, or choose fewer rows.`,M,PH-32)}
+      if(pageHid){font(8.5,'italic');Tc(C.mut);d.text(`Dots are too small for labels at ${N} rows per page. Each row heading lists the notes.`,M,PH-32)}
       foot()}
     d.__hid=hidAny;return d}
 
@@ -582,13 +624,14 @@ function drawPack(d){
   board(M,M+(port?84:78),PW-2*M,port?150:140,0,MAXF,true,collect(P,null,r,0,MAXF,{showP:true,showS:false,labels:lab,ascii:true}),{rmax:9.5});
   const pe=positions(P,null,port?M+276:M+262,port?110:118);
   const ty=port?pe+8:M+420;font(11,'bold');Tc(C.ink);d.text('How to train with this pack',M,ty);
-  const how=[`1. Learn one position at a time. Say the interval out loud as you play each note, starting and ending on the tonic (square).`,`2. Connect neighbouring positions: each one shares its top-edge notes with the next.`,`3. On each overlay page, play the ${P.n.toLowerCase()} shape first, then add only the hollow notes. Those added notes give each scale its colour.`,`4. Find the diamond (relative or parent root) in every shape: it links the major and minor views of the same notes.`,`5. Print with Blank labels, then fill in the intervals from memory.`];
+  const how=[`1. Learn one position at a time. Say each interval as you play it. Start and end on the root (square).`,`2. Link each position to the next one. Neighbouring positions share notes.`,`3. On each overlay page, play the ${P.n.toLowerCase()} shape first. Then add the hollow notes and leave out the dashed ones.`,`4. Find the diamond in each shape. It marks the ${RELN[P.rel[1]].toLowerCase()} root. The same notes played from that root give you the ${RELN[P.rel[1]].toLowerCase()} scale.`,`5. Print with Blank labels and fill in the intervals from memory.`];
   font(9);Tc(C.ink);let yy=ty+15;for(const h of how){const ln=d.splitTextToSize(h,PW-2*M-(port?0:200));d.text(ln,M,yy);yy+=ln.length*11+3}
-  const LG=[[{kind:'p',shape:''},`${P.n} only`],[{kind:'s',shape:''},'Overlay scale only'],[{kind:'both',shape:''},'In both scales'],[{kind:'p',shape:'tonic'},'Tonic (root)'],[{kind:'p',shape:'rel'},'Relative / parent root']];
-  if(port)legendRow(M,yy+10,LG);else legendAt(PW-M-160,ty,LG);foot();
+  const LG1=[[{kind:'p',shape:''},P.n],[{kind:'p',shape:'tonic'},'Root'],[{kind:'p',shape:'rel'},RELN[P.rel[1]]+' root']];
+  const LG=[[{kind:'both',shape:''},'In both'],[{kind:'s',shape:''},'Added'],[{kind:'drop',shape:''},'Dropped'],[{kind:'p',shape:'tonic'},'Root'],[{kind:'p',shape:'rel'},'Relative / parent root']];
+  if(port)legendRow(M,yy+10,LG1);else legendAt(PW-M-160,ty,LG1);foot();
   // page 2: DNA
   d.addPage();head([['Scale DNA',C.ink],[`  ·  against the ${P.n.toLowerCase()}`,C.mut]]);
-  font(9);Tc(C.mut);d.text(d.splitTextToSize(`Primary colour = notes shared with the ${P.n.toLowerCase()}. Secondary colour = notes the scale adds. Dashed outline = a primary note the scale leaves out.`,PW-2*M-64),M+64,M+40);
+  font(9);Tc(C.mut);d.text(d.splitTextToSize(`Primary colour: in the ${P.n.toLowerCase()} too. Secondary colour: added. Dashed outline: dropped.`,PW-2*M-64),M+64,M+40);
   const nameW=port?120:150,qW=port?58:64,chW=port?96:120,cw=(PW-2*M-nameW-qW-chW)/12,ch=port?24:20,x0=M+nameW+qW;let y0=M+(port?84:76);
   GEN.forEach((g,iv)=>{font(8.5,'bold');Tc(C.ink);d.text(g,x0+iv*cw+cw/2,y0,{align:'center'});font(8);Tc(C.mut);d.text(asc(spell({iv:[iv],lb:[iv===0?'R':g]},r).get(iv)),x0+iv*cw+cw/2,y0+10,{align:'center'})});
   font(8.5,'bold');Tc(C.ink);d.text('Changes',x0+12*cw+10,y0);y0+=20;
@@ -604,7 +647,7 @@ function drawPack(d){
     head([[P.n,C.P],['  +  ',C.mut],[S2.n,C.sT]],S2.q,`${S2.n}:  ${fmt(S2,ss)}`);
     const add=S2.iv.filter(v=>!pS.has(v)).map(v=>`${S2.lb[S2.iv.indexOf(v)]} (${asc(ss.get(v))})`),mi=P.iv.filter(v=>!sS.has(v)).map(v=>`${P.lb[P.iv.indexOf(v)]} (${asc(ps.get(v))})`);
     font(9.5,'bold');Tc(C.sT);const at=`Adds: ${add.join(', ')||'nothing'}`;d.text(at,M+64,M+52);const aw=d.getTextWidth(at);
-    font(9.5,'normal');Tc(C.mut);const lo_=`Leaves out: ${mi.join(', ')||'nothing'}`,two=aw+d.getTextWidth('     ·     '+lo_)>PW-2*M-64,ex=two?13:0;
+    font(9.5,'normal');Tc(C.mut);const lo_=`Drops: ${mi.join(', ')||'nothing'}`,two=aw+d.getTextWidth('     ·     '+lo_)>PW-2*M-64,ex=two?13:0;
     if(two)d.text(lo_,M+64,M+65);else d.text('     ·     '+lo_,M+64+aw,M+52);
     font(9,'italic');Tc(C.mut);const tl=d.splitTextToSize(S2.tip,PW-2*M-64).slice(0,port?2:1);d.text(tl,M+64,M+65+ex);
     const ny=M+84+ex+(tl.length-1)*10;board(M,ny,PW-2*M,port?150:136,0,MAXF,true,collect(P,S2,r,0,MAXF,{showP:true,showS:true,labels:lab,ascii:true}),{rmax:9.5});
@@ -634,7 +677,7 @@ function renderPreview(){
   const{P,pages}=packPlan();
   $('pvKey').textContent=`Key of ${KEYS[root()]} · primary ${P.n} · ${pages} page${pages>1?'s':''}`;
   $('pdfBtn').textContent=`Download PDF (${pages} page${pages>1?'s':''})`;
-  $('pvHint').textContent=doc.__hid&&st.pdf.labels!=='off'?`At this size some dots are too small for readable text, so they print without labels. ${st.pdf.pack==='bw'?'Each row heading lists its intervals and notes. Choose fewer rows to bring labels back.':'The interval map and legend still identify every note.'}`:'';
+  $('pvHint').textContent=doc.__hid&&st.pdf.labels!=='off'?(st.pdf.pack==='bw'?'Some dots are too small for labels at this size, so they print without them. Each row heading lists the notes. Use fewer rows to get labels back.':'Some small diagrams print without labels. The interval map on each page lists the notes.'):'';
   box.innerHTML='';doc.pages.forEach((c,i)=>{c.style.width=cssW+'px';const w=document.createElement('div');w.className='pg';w.append(c);const s=document.createElement('span');s.textContent=`Page ${i+1} of ${doc.pages.length}`;w.append(s);box.append(w)})}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyColors());
 addEventListener('resize',()=>{if($('pvOv').classList.contains('open'))queuePreview()});

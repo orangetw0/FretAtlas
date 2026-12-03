@@ -1,36 +1,33 @@
 # FretAtlas
 
-An interactive guitar fretboard scale viewer for learning how scales overlay on each other. It's one self-contained HTML file with no build step.
+A guitar fretboard scale viewer. Start from the pentatonic and see which notes each other scale adds or drops. It's one HTML file with no build step.
 
 ## Features
 
 ### Viewer
-- **Realistic fretboard** in Rosewood, Maple or Ebony, showing 12, 15, 17, 21 or 24 frets (standard tuning).
-- **Key buttons** for all 12 keys. Changing the key slides every note to its new fret. **Cycle** steps through keys in fourths, fifths or chromatically.
-- **Primary + secondary overlay.** The primary scale defaults to minor pentatonic; the secondary can be any of 14 scales (pentatonics, blues, the seven modes, harmonic and melodic minor, Phrygian dominant). Swap them with ⇄.
-- **Overlay styles:** Rings, Split, Ghost.
-- **Root markers:** tonic = rounded square; relative major/minor root (or a mode's parent-major root) = diamond. Each scale is tagged Major, Minor or Diminished.
+- Realistic fretboard in Rosewood, Maple or Ebony, with 12, 15, 17, 21 or 24 frets (standard tuning).
+- Buttons for all 12 keys. Changing the key slides every note to its new fret. **Cycle** steps through the keys in fourths, fifths or chromatically.
+- **Drag any note** along a string and the whole shape moves with it, fret by fret. The key updates as you drag. This works on the full neck and on a single position.
+- **Primary and secondary scale.** The primary defaults to minor pentatonic. The secondary can be any of 14 scales. Each has a Shown/Hidden button next to its menu. ⇄ swaps them.
+- **Added and dropped notes.** Notes the secondary adds are hollow. Primary notes it leaves out are dashed.
+- **Root and relative root.** The root is a square. The relative major/minor root (or a mode's parent major) is a diamond. **Play it from …** moves the root to the diamond and keeps every note in place, so C major turns into A natural minor with the same dots.
 - **Positions:** 5 pentatonic boxes, or 7 three-notes-per-string shapes for 7-note scales.
-- **Labels:** intervals, note names, or none for self-quizzing.
-- **Readout:** interval map of what the secondary scale adds and leaves out.
+- **Labels:** intervals, note names, or none.
+- The legend sits right under the neck.
 
 ### Settings (⚙)
-- App theme: Auto, Light or Dark.
-- Note colour palettes (Match board, FretAtlas, Classic, Sunset, Reef, Mono) or custom colours for primary, secondary and root ring. The primary colour also becomes the FretAtlas accent across the app and in the colour PDF.
-- Board finish, overlay style, frets shown, key-change animation speed, and reset to defaults.
-- Settings are remembered in the browser.
+App theme, note colours (presets or your own), board finish, overlay style, frets shown, animation speed, reset. Settings are saved in the browser.
 
-### Print & PDF (⎙)
-A live preview of every page before you download. Options: paper size (Letter / A4), orientation (landscape / portrait), labels (intervals / notes / blank), and which scales to include. Both styles re-flow for portrait pages: position boxes wrap into a grid, and B&W rows fit up to 8 scales per page.
+### Print and PDF (⎙)
+The preview shows every page before you download. You choose the paper (Letter or A4), orientation, labels (intervals, notes or blank) and which scales to include.
 
-Two styles:
-1. **Colour atlas** — the primary scale with its positions and a practice guide, a "scale DNA" chart comparing every scale to the primary, then one page per scale overlaid on the primary with full-neck and position views.
-2. **B&W rows** — printer-friendly: a plain line fretboard per scale, one row per scale in the chosen key (3–8 rows per page). Notes shared with the primary are solid black, added notes are hollow, the tonic is a square and the relative/parent root a diamond.
+1. **Colour atlas.** The primary scale with its positions, a chart comparing every scale to the primary, then one page per scale laid over the primary.
+2. **B&W rows.** One scale per row on a plain fretboard, 3 to 8 rows per page. If the dots get too small for readable text (under 5.5 pt), they print without labels and each row heading lists the notes.
 
 ## Usage
 
 Open `index.html` in a browser.
 
-Keyboard: ← → change key · 0–7 choose a position · Space starts/stops the key cycle · P opens print preview · Esc closes panels.
+Keyboard: ← → change key · 0–7 pick a position · Space starts or stops the cycle · P opens the print preview · Esc closes panels.
 
-`samples/` has example PDFs for A minor pentatonic in both styles, landscape and portrait.
+`samples/` has example PDFs for A minor pentatonic.
