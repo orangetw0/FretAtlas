@@ -41,7 +41,18 @@ On phones, and on tablets held upright, the neck runs down the page with the nut
 
 ## Usage
 
-Open `index.html` in a browser.
+Open `index.html` in a browser, or use the hosted copy at **https://orangetw0.github.io/FretAtlas/** once GitHub Pages is on.
+
+### Publishing with GitHub Pages
+
+The site is plain static files at the repository root, so no build step is needed.
+
+1. Make the repository public (Settings → General → Danger Zone → Change visibility).
+2. Settings → Pages → Build and deployment → Source: **Deploy from a branch**.
+3. Branch: **main**, folder: **/ (root)**, then Save.
+4. After a minute the site is live at `https://orangetw0.github.io/FretAtlas/`.
+
+`.nojekyll` tells Pages to serve the files as they are. `manifest.webmanifest` and `icons/` let phones add FretAtlas to the home screen. The page loads jsPDF from cdnjs and its fonts from Google Fonts; everything else is in `index.html`.
 
 Keyboard: ← → change key · 0–7 pick a position · Space starts or stops the cycle · P opens the print preview · Esc closes panels.
 
