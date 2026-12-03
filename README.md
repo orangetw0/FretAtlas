@@ -11,10 +11,11 @@ A guitar fretboard scale viewer. Start from the pentatonic and see which notes e
 - **Primary and secondary scale.** The primary defaults to minor pentatonic. The secondary can be any of 14 scales. Each has a Shown/Hidden button next to its menu. ⇄ swaps them.
 - **Added and dropped notes.** Notes the secondary adds are hollow. Primary notes it leaves out are dashed.
 - **Root and relative root.** The root is a square. The relative major/minor root (or a mode's parent major) is a diamond. **Play it from …** moves the root to the diamond and keeps every note in place, so C major turns into A natural minor with the same dots.
-- **Positions:** 5 pentatonic boxes, or 7 three-notes-per-string shapes for 7-note scales.
+- **Positions:** 5 pentatonic boxes (two notes per string), or 7 shapes with three notes per string for 7-note scales. Only the notes of the shape are shown. If part of a shape falls off the neck, the status line says so.
+- **Scale steps.** A card of common moves from a scale you know to a related one: major pentatonic to major (adds F and B in C), minor pentatonic to blues (adds E♭ in A), natural minor to harmonic minor (raises the 7), and so on. Picking one sets both scales and keeps the shape where it is, switching to the relative key when needed.
 - **Chords in the key (optional).** The chord bar under the neck lists the triads or 7th chords of the key, with Roman numerals (i, ii, ♭III, IV...). Pick one and its notes turn the chord colour, labelled 1, 3, 5 (and 7), while the rest of the scale fades. The chords come from the secondary scale if it has 7 notes, otherwise from the primary, or from natural minor / major when the primary is a pentatonic. [ and ] step through them. The chord stays selected when you change key or drag the shape.
 - **Labels:** intervals, note names, or none.
-- The legend sits right under the neck.
+- The legend sits right under the neck and only lists the marker types on screen.
 
 ### Settings (⚙)
 Instrument, strings and tuning, app theme, note colours (presets or your own, including the chord colour), board finish, overlay style, frets shown, animation speed, reset. Settings are saved in the browser.
