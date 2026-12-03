@@ -58,7 +58,7 @@ button{cursor:pointer}
 .neck{position:relative;min-width:880px;container-type:inline-size;aspect-ratio:1200/292}
 .neck>#svgbox,.neck>#layer{position:absolute;inset:0}
 #svgbox svg{width:100%;height:100%;display:block;color:var(--mut)}
-#layer{--d:2.2cqw}
+#layer{--d:2.4cqw}
 .win{position:absolute;top:2.2%;height:84%;border-radius:10px;border:2px solid color-mix(in srgb,var(--p) 80%,transparent);background:color-mix(in srgb,var(--p) 12%,transparent);transition:left var(--dur) cubic-bezier(.6,0,.2,1),width var(--dur) cubic-bezier(.6,0,.2,1),opacity .3s;pointer-events:none}
 .dot{position:absolute;width:var(--d);height:var(--d);translate:-50% -50%;transition:left var(--dur) cubic-bezier(.6,0,.2,1),top var(--dur) cubic-bezier(.6,0,.2,1),opacity .35s,scale .35s;z-index:2}
 .dot.in,.dot.out{opacity:0;scale:.3}
@@ -68,6 +68,9 @@ button{cursor:pointer}
 .dot.tonic i{border-radius:26%;inset:4%}
 .neck .dot.tonic i,.leg .dot.tonic i{box-shadow:inset 0 0 0 calc(var(--d)*.11) var(--ring)!important}
 .dot.rel i{border-radius:16%;rotate:45deg;inset:10%}
+.dot b{font-size:calc(var(--d)*var(--fs,.42))}
+.dot.rel b{--fs:.33}.dot.tonic b{--fs:.38}.dot.long b{--fs:.34}.dot.rel.long b{--fs:.27}
+[data-ov=rings] .s.long b,[data-ov=ghost] .s.long b{--fs:.3}
 [data-ov=rings] .p i{background:var(--p)}[data-ov=rings] .p b{color:var(--pt)}
 [data-ov=rings] .s i{background:var(--hole);box-shadow:inset 0 0 0 calc(var(--d)*.12) var(--s)}[data-ov=rings] .s b{color:var(--s)}
 [data-ov=rings] .both i{background:var(--p);box-shadow:inset 0 0 0 calc(var(--d)*.13) var(--s)}[data-ov=rings] .both b{color:var(--pt)}
@@ -376,7 +379,7 @@ function applyColors(){
   $('cP').value=c.p;$('cS').value=c.s;$('cR').value=c.ring}
 function drawBoard(){
   const key=st.theme+MAXF;
-  if(curBoard!==key){$('svgbox').innerHTML=boardSVG(THEMES[st.theme]);curBoard=key;for(const el of dots.values())el.remove();dots.clear()}
+  if(curBoard!==key){$('svgbox').innerHTML=boardSVG(THEMES[st.theme]);curBoard=key;for(const el of dots.values())el.remove();dots.clear();layer.style.setProperty('--d',Math.min(2.4,(fx(MAXF)-fx(MAXF-1))/12*.86)+'cqw')}
   neck.dataset.ov=st.ov;
   const r=root(),P=SC[st.prim],S=st.sec==='none'?null:SC[st.sec];
   let lo=0,hi=MAXF;
@@ -386,7 +389,7 @@ function drawBoard(){
     const id=n.s+':'+(n.f-st.rootPos),x=noteX(n.f);let el=dots.get(id);const fresh=!el;
     if(fresh){el=document.createElement('div');el.innerHTML='<i></i><b></b>';dots.set(id,el)}
     el.style.left=(x/W*100)+'%';el.style.top=(sy(n.s,x)/H*100)+'%';
-    el.className=`dot ${n.kind} ${n.shape}${fresh?' in':''}`;
+    el.className=`dot ${n.kind} ${n.shape}${[...n.label].length>1&&!/^\d$/.test(n.label)&&n.label!=='R'?' long':''}${fresh?' in':''}`;
     el.querySelector('b').textContent=n.label;
     el.title=`${n.label||''} · string ${6-n.s}, fret ${n.f}`;
     if(fresh){layer.append(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('in')))}
@@ -509,7 +512,14 @@ function drawPack(d){
     else if(kind==='p'){F(C.P);shp(n.shape,cx,cy,sz,'F')}
     else{F([255,255,255]);D(C.S);d.setLineWidth(rr*(bw?.2:.24));shp(n.shape,cx,cy,sz*.9,'FD');tcol=C.sT}
     if(tn){d.setLineWidth(rr*.13);D(bw?(kind==='s'?C.ink:[255,255,255]):C.ink);shp('tonic',cx,cy,sz*(bw&&kind!=='s'?.8:.97),'S')}
-    if(n.label){font(rr*(n.label.length>2?.9:1.15),'bold');Tc(tcol);d.text(n.label,cx,cy+rr*.05,{align:'center',baseline:'middle'})}}
+    if(n.label){const sh=n.shape,ink=kind==='s',cap=.72;
+      // fit text inside the visible shape, with breathing room from the edge
+      const fit=f=>{font(f,'bold');const tw=d.getTextWidth(n.label),ch=f*cap;
+        if(sh==='rel'){const q=sz*1.12*(ink?.78:.86);return(2*q-ch)/tw}
+        if(sh==='tonic'){const h=sz*(bw&&!ink?.8:.97)*.8;return 2*h/Math.max(tw,ch)}
+        const R=kind==='both'?sz*.74*1.08:sz*(ink?.68:.82);return Math.sqrt(Math.max(0,R*R-(ch/2)**2))*2/tw};
+      let f=sz*1.05;for(let i=0;i<3;i++){const k=fit(f);if(k>=1)break;f*=k}
+      font(f,'bold');Tc(tcol);d.text(n.label,cx,cy+f*.04,{align:'center',baseline:'middle'})}}
   function board(x,y,w,h,lo,hi,real,notes,o){
     o=o||{};const fr=[];for(let f=lo;f<=hi;f++)fr.push(f);
     const wt=f=>f===0?.62:(real?2**(-(f-1)/15):1),tot=fr.reduce((a,f)=>a+wt(f),0),B={};let cx=x;
@@ -522,7 +532,7 @@ function drawPack(d){
     if(lo===0){D(C.ink);d.setLineWidth(3.2);d.line(bx,t0-.5,bx,t1+.5)}else{D(C.fret);d.setLineWidth(bw?.6:.9);d.line(x,t0,x,t1)}
     for(let i=0;i<6;i++){D(C.str);d.setLineWidth(bw?.35+i*.1:.35+i*.15);d.line(lo===0?x+2:x,y+gap*(i+.5),x+w,y+gap*(i+.5))}
     for(const f of fr){if(f===0)continue;const m=(B[f][0]+B[f][1])/2,big=INL.includes(f);font(o.ns||7.5,big?'bold':'normal');Tc(big?C.ink:C.mut);d.text(String(f),m,y+h+(o.ns||7.5)+2,{align:'center'})}
-    for(const n of notes){const[l,rr]=B[n.f];dot(n,(l+rr)/2,y+gap*(n.s+.5),Math.min(gap*.38,(rr-l)*.37,o.rmax||99))}}
+    for(const n of notes){const[l,rr]=B[n.f];dot(n,(l+rr)/2,y+gap*(n.s+.5),Math.min(gap*.44,(rr-l)*.4,o.rmax||99))}}
   function logo(x,y,s){F(C.P);d.roundedRect(x,y,s,s,s*.26,s*.26,'F');D(C.Pt||[255,255,255]);d.setLineWidth(s*.04);[.32,.5,.68].forEach(k=>d.line(x+s*.16,y+s*k,x+s*.84,y+s*k));F(C.Pt||[255,255,255]);d.circle(x+s*.5,y+s*.32,s*.11,'F');F(bw?[255,255,255]:C.S);D(C.Pt||[255,255,255]);d.setLineWidth(s*.04);d.circle(x+s*.74,y+s*.68,s*.11,'FD')}
   function head(parts,qual,sub){
     F(C.P);d.roundedRect(M,M,50,50,8,8,'F');const ks=asc(KEYS[r]);font(ks.length>1?22:26,'bold');Tc(C.Pt);d.text(ks,M+25,M+26,{align:'center',baseline:'middle'});
@@ -554,7 +564,7 @@ function drawPack(d){
         font(9);Tc(C.mut);d.text(fmt(S2,sp),M+nw+12,y+8);
         font(7.5,'bold');const qt=QN[S2.q].toUpperCase(),qw=d.getTextWidth(qt)+12;D(C.ink);d.setLineWidth(.8);d.roundedRect(PW-M-qw,y-2,qw,13,6.5,6.5,'S');Tc(C.ink);d.text(qt,PW-M-qw/2,y+4.5,{align:'center',baseline:'middle'});
         const notes=collect(S2,null,r,0,MAXF,{showP:true,showS:false,labels:lab,ascii:true}).map(n=>({...n,kind:S2.id===P.id||!st.pdf.overlay||pm.has(n.iv)?'p':'s'}));
-        const bh=rh-30;board(M,y+13,PW-2*M,bh,0,MAXF,true,notes,{ns:7,rmax:Math.min(10,bh/6*.38)})});
+        const bh=rh-30;board(M,y+13,PW-2*M,bh,0,MAXF,true,notes,{ns:7,rmax:Math.min(11,bh/6*.44)})});
       foot()}
     return d}
 
