@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fretboard Scale Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a luthier's bench — tactile, confident, built for practice.
+   IDEA: a real guitar neck under bench light, scale tones as stickers.
+   PICTURE: the full-width fretboard, wood, frets, strings, sliding dots.
+   COLOUR and TYPE: warm stone ground; orange = primary, teal = secondary; Barlow Condensed + Barlow.
+   LAYOUT: key strip, scale pickers, neck, controls, then readout + print pack. */
+:root{color-scheme:light dark;--bg:light-dark(#f1ece4,#14110f);--ink:light-dark(#1d1915,#efe8de);--mut:light-dark(#6b6157,#a89d90);--card:light-dark(#fffcf7,#1f1b18);--line:light-dark(#ddd3c6,#3a322c);--P:light-dark(#e2501f,#ff7a4a);--S:light-dark(#0f8497,#3cc6d6);--maj:light-dark(#b97900,#f2b84b);--min:light-dark(#3553b5,#8aa4ff);--dim:light-dark(#6d6d6d,#b0b0b0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,50px);font-weight:800}
+h1 .p{color:var(--P)}h1 .s{color:var(--S)}
+h2{font-size:24px;font-weight:700;margin-bottom:10px}
+.sub{color:var(--mut);margin:6px 0 0;font-size:16px}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--S);outline-offset:2px}
+.top{padding-bottom:12px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;align-items:center}
+.k{min-width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:700 19px "Barlow Condensed",system-ui,sans-serif;transition:background .2s,color .2s,transform .2s}
+.k:hover{transform:translateY(-1px)}
+.k[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.k.nav{min-width:44px;font-size:20px}
+.k.play{min-width:92px;font-size:17px}
+.k.play[aria-pressed=true]{background:var(--P);border-color:var(--P);color:#fff}
+.mini{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:15px}
+.gap{flex:1 1 8px}
+.scales{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;margin:14px 0 16px}
+.pick{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 14px;border-left:8px solid var(--c)}
+.pick label{font:700 14px Barlow,system-ui,sans-serif;color:var(--c);white-space:nowrap}
+.pick select{flex:1;height:44px;border:0;background:transparent;font:700 22px "Barlow Condensed",Barlow,system-ui,sans-serif;padding:0 4px}
+.pick select option,.pick select optgroup{font:16px Barlow,system-ui,sans-serif;color:#111;background:#fff}
+.q{font:700 13px Barlow,system-ui,sans-serif;padding:3px 9px;border-radius:99px;color:#fff;white-space:nowrap}
+.q.major{background:var(--maj)}.q.minor{background:var(--min)}.q.dim{background:var(--dim)}
+.swap{width:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:22px}
+.scroller{overflow-x:auto;padding:6px 0 4px;margin:0 calc(-1*max(4vw,14px));padding-inline:max(4vw,14px)}
+.neck{position:relative;min-width:880px;container-type:inline-size;aspect-ratio:1200/292}
+.neck>#svgbox,.neck>#layer{position:absolute;inset:0}
+#svgbox svg{width:100%;height:100%;display:block;color:var(--mut);transition:opacity .3s}
+#layer{--d:2.45cqw}
+.win{position:absolute;top:2.2%;height:84%;border-radius:10px;border:2px solid color-mix(in srgb,var(--p) 80%,transparent);background:color-mix(in srgb,var(--p) 12%,transparent);transition:left .55s cubic-bezier(.6,0,.2,1),width .55s cubic-bezier(.6,0,.2,1),opacity .3s;pointer-events:none}
+.dot{position:absolute;width:var(--d);height:var(--d);translate:-50% -50%;transition:left .55s cubic-bezier(.6,0,.2,1),top .55s cubic-bezier(.6,0,.2,1),opacity .35s,scale .35s;z-index:2}
+.dot.in,.dot.out{opacity:0;scale:.3}
+.dot i{position:absolute;inset:0;border-radius:50%;transition:border-radius .3s,rotate .3s,background .3s,box-shadow .3s,inset .3s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.dot b{position:relative;display:grid;place-items:center;height:100%;font:700 calc(var(--d)*.42)/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.dot.tonic{z-index:3}
+.dot.tonic i{border-radius:24%;outline:calc(var(--d)*.08) solid var(--ring);outline-offset:calc(var(--d)*.06)}
+.dot.rel i{border-radius:14%;rotate:45deg;inset:7%}
+[data-ov=rings] .p i{background:var(--p)}[data-ov=rings] .p b{color:var(--pt)}
+[data-ov=rings] .s i{background:var(--hole);box-shadow:inset 0 0 0 calc(var(--d)*.12) var(--s)}[data-ov=rings] .s b{color:var(--s)}
+[data-ov=rings] .both i{background:var(--p);box-shadow:0 0 0 calc(var(--d)*.12) var(--s)}[data-ov=rings] .both b{color:var(--pt)}
+[data-ov=split] .p i{background:var(--p)}[data-ov=split] .p b{color:var(--pt)}
+[data-ov=split] .s i{background:var(--s)}[data-ov=split] .s b{color:var(--st)}
+[data-ov=split] .both i{background:linear-gradient(90deg,var(--p) 50%,var(--s) 50%)}[data-ov=split] .both b{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+[data-ov=ghost] .p i,[data-ov=ghost] .both i{background:var(--p)}[data-ov=ghost] .p b,[data-ov=ghost] .both b{color:var(--pt)}
+[data-ov=ghost] .both i::after{content:"";position:absolute;right:-10%;top:-10%;width:36%;height:36%;border-radius:50%;background:var(--s);box-shadow:0 0 0 2px var(--hole)}
+[data-ov=ghost] .s{opacity:.85}[data-ov=ghost] .s:not(.in):not(.out){scale:.9}
+[data-ov=ghost] .s i{background:var(--hole);border:2px dashed var(--s)}[data-ov=ghost] .s b{color:var(--s)}
+.ctrls{display:flex;flex-wrap:wrap;gap:14px 26px;margin-top:14px;align-items:flex-start}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp>span{font:600 14px Barlow,system-ui,sans-serif;color:var(--mut)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{min-width:44px;height:40px;border:0;border-radius:9px;background:transparent;padding:0 12px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sw{display:flex;align-items:center;gap:8px}
+.sw i{width:38px;height:24px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;gap:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.sw i u{width:10px;height:10px;border-radius:50%;display:block}
+.tg{display:flex;gap:8px;align-items:center;height:48px;cursor:pointer;font-weight:600}
+.tg input{width:20px;height:20px;accent-color:var(--ink)}
+.status{font:600 15px Barlow,system-ui,sans-serif;color:var(--mut);margin-top:10px;min-height:22px}
+.info{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;padding-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.strip{display:grid;grid-template-columns:76px repeat(12,minmax(0,1fr));gap:3px;font:700 15px "Barlow Condensed",system-ui,sans-serif;text-align:center;margin:6px 0 14px}
+.strip>div{min-height:34px;display:grid;place-items:center;border-radius:6px}
+.strip .h{color:var(--mut);font-weight:600;min-height:22px}
+.strip .lab{justify-items:start;font:600 14px Barlow,system-ui,sans-serif;color:var(--mut)}
+.strip .e{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.strip .fp{background:var(--P);color:#fff}.strip .fs{background:var(--S);color:#fff}
+.strip .nn{min-height:20px;color:var(--ink);font-weight:600}
+.facts{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.facts li{padding-left:16px;position:relative}
+.facts li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--c,var(--mut))}
+.tip{color:var(--mut);margin:12px 0 0;font-style:italic}
+.leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px;margin:6px 0 0;font-size:15px}
+.leg div{display:flex;gap:10px;align-items:center}
+.lg{position:relative;width:26px;height:26px;flex:none;--d:26px}
+.lg i{position:absolute;inset:0;border-radius:50%}
+.pdf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.go{height:50px;border-radius:12px;border:0;background:var(--P);color:#fff;font:700 18px "Barlow Condensed",system-ui,sans-serif;padding:0 20px;letter-spacing:.01em}
+.go:disabled{opacity:.6;cursor:wait}
+.msg{color:var(--mut);font-size:15px;margin:10px 0 0;min-height:22px}
+.kbd{color:var(--mut);font-size:14px;margin-top:6px}
+@media(max-width:860px){.info{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.scales{grid-template-columns:minmax(0,1fr)}.swap{height:44px;width:100%}.strip{grid-template-columns:54px repeat(12,minmax(0,1fr));font-size:12px}.strip .lab{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.dot,.win,.k{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1 id="title">A <span class="p">minor pentatonic</span> <span class="s">+ Dorian</span></h1>
+  <p class="sub" id="subtitle">Pick a key, then layer a second scale over the pentatonic to see exactly which notes it adds.</p>
+  <div class="keys" id="keys" role="group" aria-label="Key"></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="scales">
+    <div class="pick" style="--c:var(--P)"><label for="selP">Primary</label><select id="selP"></select><span class="q" id="qP"></span></div>
+    <button class="swap" id="swap" title="Swap primary and secondary" aria-label="Swap primary and secondary">⇄</button>
+    <div class="pick" style="--c:var(--S)"><label for="selS">Secondary</label><select id="selS"></select><span class="q" id="qS"></span></div>
+  </div>
+  <div class="scroller"><div class="neck" id="neck"><div id="svgbox"></div><div id="layer"><div class="win" id="win"></div></div></div></div>
+  <div class="status" id="status"></div>
+  <div class="ctrls">
+    <div class="grp"><span>Position</span><div class="seg" id="segPos"></div></div>
+    <div class="grp"><span>Labels</span><div class="seg" id="segLab"></div></div>
+    <div class="grp"><span>Board design</span><div class="seg" id="segTheme"></div></div>
+    <div class="grp"><span>Overlay design</span><div class="seg" id="segOv"></div></div>
+    <div class="grp"><span>Show</span><div style="display:flex;gap:16px"><label class="tg"><input type="checkbox" id="tgP" checked>Primary</label><label class="tg"><input type="checkbox" id="tgS" checked>Secondary</label></div></div>
+  </div>
+  <p class="kbd">Keys: ← → change key · 0–7 pick a position · Space plays the key cycle</p>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap info">
+  <div class="card">
+    <h2 id="rdTitle">What the overlay changes</h2>
+    <div class="strip" id="strip"></div>
+    <ul class="facts" id="facts"></ul>
+    <p class="tip" id="tip"></p>
+  </div>
+  <div class="card">
+    <h2>Reading the board</h2>
+    <div class="leg" id="legend"></div>
+    <h2 style="margin-top:22px">Print & practice pack</h2>
+    <p style="margin:0">One PDF for the current key: the primary scale with its positions, a scale DNA chart, then one page per scale laid over the primary, each with full-neck and position views. It uses your current label setting, so set Labels to Off to get blank quiz sheets.</p>
+    <div class="pdf">
+      <button class="go" id="pdfBtn">Download PDF for A</button>
+      <div class="seg" id="segPaper"></div>
+    </div>
+    <p class="msg" id="pdfMsg"></p>
+  </div>
+</div></section>
+
+<script>
+{
+const MAXF=17, W=1200, H=292, NUT=74, END=1188, CY=128, GAP=40;
+const OPEN=[4,11,7,2,9,4];           // string pitch classes, high e (top) to low E (bottom)
+const OPENLOW=[0,5,10,15,19,24];     // semitones above low E, low E first
+const KEYS=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const KEYASC=['C','Csharp','D','Eflat','E','F','Fsharp','G','Aflat','A','Bflat','B'];
+const KEYLET=[0,0,1,2,2,3,3,4,5,5,6,6], LET='CDEFGAB', NAT=[0,2,4,5,7,9,11];
+const GEN=['R','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
+const INL=[3,5,7,9,12,15,17];
+const SCALES=[
+ {id:'minpent',g:'Pentatonic & blues',n:'Minor Pentatonic',iv:[0,3,5,7,10],lb:['R','b3','4','5','b7'],q:'minor',rel:[3,'Rel. major'],tip:'The five-note backbone of rock and blues. Its five box shapes are the map every other scale hangs on.'},
+ {id:'majpent',g:'Pentatonic & blues',n:'Major Pentatonic',iv:[0,2,4,7,9],lb:['R','2','3','5','6'],q:'major',rel:[9,'Rel. minor'],tip:'Same five shapes as the minor pentatonic, starting three frets lower: its relative minor sits on the 6.'},
+ {id:'blues',g:'Pentatonic & blues',n:'Minor Blues',iv:[0,3,5,6,7,10],lb:['R','b3','4','b5','5','b7'],q:'minor',rel:[3,'Rel. major'],base:'minpent',tip:'Minor pentatonic plus one passing note, the b5 blue note, squeezed between the 4 and 5.'},
+ {id:'majblues',g:'Pentatonic & blues',n:'Major Blues',iv:[0,2,3,4,7,9],lb:['R','2','b3','3','5','6'],q:'major',rel:[9,'Rel. minor'],base:'majpent',tip:'Major pentatonic with the b3 slid up into the 3: the country and soul sound.'},
+ {id:'ionian',g:'Modes of the major scale',n:'Major (Ionian)',iv:[0,2,4,5,7,9,11],lb:['R','2','3','4','5','6','7'],q:'major',rel:[9,'Rel. minor'],tip:'Major pentatonic plus the 4 and 7: the two half-steps that give major its pull home.'},
+ {id:'dorian',g:'Modes of the major scale',n:'Dorian',iv:[0,2,3,5,7,9,10],lb:['R','2','b3','4','5','6','b7'],q:'minor',rel:[10,'Parent major'],tip:'The bright minor. Minor pentatonic plus 2 and a natural 6; that 6 is the Dorian signature.'},
+ {id:'phrygian',g:'Modes of the major scale',n:'Phrygian',iv:[0,1,3,5,7,8,10],lb:['R','b2','b3','4','5','b6','b7'],q:'minor',rel:[8,'Parent major'],tip:'The dark, Spanish-flavoured minor. The b2 one fret above the root is its signature.'},
+ {id:'lydian',g:'Modes of the major scale',n:'Lydian',iv:[0,2,4,6,7,9,11],lb:['R','2','3','#4','5','6','7'],q:'major',rel:[7,'Parent major'],tip:'Major with a raised #4: dreamy and floating. Its parent major starts on the 5.'},
+ {id:'mixolydian',g:'Modes of the major scale',n:'Mixolydian',iv:[0,2,4,5,7,9,10],lb:['R','2','3','4','5','6','b7'],q:'major',rel:[5,'Parent major'],tip:'Major with a b7, the dominant-chord sound. Mix it with minor pentatonic for classic blues-rock.'},
+ {id:'aeolian',g:'Modes of the major scale',n:'Natural Minor (Aeolian)',iv:[0,2,3,5,7,8,10],lb:['R','2','b3','4','5','b6','b7'],q:'minor',rel:[3,'Rel. major'],tip:'Minor pentatonic plus 2 and b6. Same notes as the major scale three frets up.'},
+ {id:'locrian',g:'Modes of the major scale',n:'Locrian',iv:[0,1,3,5,6,8,10],lb:['R','b2','b3','4','b5','b6','b7'],q:'dim',rel:[1,'Parent major'],tip:'The unstable one: b2 and b5 make its tonic chord diminished. Its parent major is a fret above the root.'},
+ {id:'harmmin',g:'Minor family',n:'Harmonic Minor',iv:[0,2,3,5,7,8,11],lb:['R','2','b3','4','5','b6','7'],q:'minor',rel:[3,'Rel. major'],tip:'Natural minor with the b7 raised to 7, leaving a wide b6-to-7 gap: the classical, exotic sound.'},
+ {id:'melmin',g:'Minor family',n:'Melodic Minor',iv:[0,2,3,5,7,9,11],lb:['R','2','b3','4','5','6','7'],q:'minor',rel:[3,'Rel. major'],tip:'A major scale with only the 3 flattened. The jazz minor.'},
+ {id:'phrdom',g:'Minor family',n:'Phrygian Dominant',iv:[0,1,4,5,7,8,10],lb:['R','b2','3','4','5','b6','b7'],q:'major',rel:[5,'Parent h. minor'],tip:'Fifth mode of harmonic minor: a major 3 with a b2. Flamenco and metal favourite.'}
+];
+const SC=Object.fromEntries(SCALES.map(s=>[s.id,s]));
+const QN={major:'Major',minor:'Minor',dim:'Diminished'};
+const THEMES={
+ rosewood:{n:'Rosewood',wood:['#5a3322','#432619','#2f1a11'],head:'#24150e',grain:[18,8,4],go:.55,inlay:['#fffaf0','#d9d2c4'],fret:['#7d8287','#f2f4f5','#8d9297'],str:'#e1e4e6',wound:'#c9b384',bind:null,p:'#ff7043',pt:'#2a0f05',s:'#3fd6df',st:'#042a2e',hole:'rgba(22,11,6,.85)',ring:'#fff3e0'},
+ maple:{n:'Maple',wood:['#f0d29c','#e5bd7c','#d8aa64'],head:'#c9955a',grain:[120,72,24],go:.35,inlay:['#2a2420','#0f0c0a'],fret:['#7f858a','#f6f7f8','#8b9196'],str:'#6f7378',wound:'#7d6440',bind:null,p:'#d9441f',pt:'#fff',s:'#0b7f93',st:'#fff',hole:'rgba(255,249,238,.94)',ring:'#1b1410'},
+ ebony:{n:'Ebony',wood:['#24211f','#181615','#0e0d0c'],head:'#0a0909',grain:[90,84,78],go:.18,inlay:['#e6fff8','#6d969c'],fret:['#80868b','#ffffff','#8f959a'],str:'#eceef0',wound:'#d7d0c0',bind:'#eee6d6',p:'#ff9a3d',pt:'#2a1300',s:'#52e0c4',st:'#03291f',hole:'rgba(10,10,10,.86)',ring:'#ffffff'}
+};
+const OVS={rings:'Rings',split:'Split',ghost:'Ghost'};
+const LABS={iv:'Intervals',note:'Notes',off:'Off'};
+const ORDERS={chrom:['Chromatic',1],fourths:['Fourths',5],fifths:['Fifths',7]};
+const mod=(a,n)=>((a%n)+n)%n;
+const pretty=s=>s.replace(/b(?=\d)/g,'♭').replace(/#/g,'♯');
+const asc=s=>s.replace(/𝄪/g,'x').replace(/𝄫/g,'bb').replace(/♯/g,'#').replace(/♭/g,'b');
+const $=id=>document.getElementById(id);
+
+let st={rootPos:9,prim:'minpent',sec:'dorian',labels:'iv',pos:0,theme:'rosewood',ov:'rings',showP:true,showS:true,order:'fourths',speed:3,paper:'letter'};
+try{const sv=JSON.parse(localStorage.getItem('fsa1')||'null');if(sv)Object.assign(st,sv)}catch(e){}
+if(!SC[st.prim])st.prim='minpent';if(st.sec!=='none'&&!SC[st.sec])st.sec='dorian';if(!THEMES[st.theme])st.theme='rosewood';
+const save=()=>{try{localStorage.setItem('fsa1',JSON.stringify(st))}catch(e){}};
+const root=()=>mod(st.rootPos,12);
+
+function spell(P,r){const m=new Map();P.iv.forEach((iv,i)=>{const lb=P.lb[i],deg=lb==='R'?1:+lb.replace(/\D/g,''),li=(KEYLET[r]+deg-1)%7,pc=(r+iv)%12,acc=mod(pc-NAT[li]+6,12)-6;m.set(iv,Math.abs(acc)>2?KEYS[pc]:LET[li]+['𝄫','♭','','♯','𝄪'][acc+2])});return m}
+const labMap=P=>new Map(P.iv.map((v,i)=>[v,P.lb[i]]));
+function boxes(P,r){
+  const B=P.base?SC[P.base]:P,iv=B.iv,n=iv.length,nps=n===5?2:3,low=mod(r-4,12),out=[];
+  for(let i=0;i<n;i++){let lo=99,hi=-99;
+    for(let s=0;s<6;s++)for(let j=0;j<nps;j++){const k=i+s*nps+j,f=low+iv[k%n]+12*Math.floor(k/n)-OPENLOW[s];lo=Math.min(lo,f);hi=Math.max(hi,f)}
+    let sh=lo<0?12:(hi>MAXF&&lo-12>=0?-12:0);out.push({lo:lo+sh,hi:Math.min(hi+sh,MAXF)})}
+  return out}
+function collect(P,S,r,lo,hi,o){
+  const pm=labMap(P),sm=S?labMap(S):null,ps=spell(P,r),ss=S?spell(S,r):null,out=[];
+  for(let s=0;s<6;s++)for(let f=lo;f<=hi;f++){
+    const pc=(OPEN[s]+f)%12,iv=mod(pc-r,12),inP=o.showP&&pm.has(iv),inS=!!S&&o.showS&&sm.has(iv);
+    if(!inP&&!inS)continue;
+    const kind=inP&&inS?'both':inP?'p':'s';
+    const shape=iv===0?'tonic':((inP&&iv===P.rel[0])||(inS&&iv===S.rel[0]))?'rel':'';
+    let label=o.labels==='off'?'':o.labels==='note'?(inP?ps:ss).get(iv):(inP?pm:sm).get(iv);
+    label=o.ascii?asc(label):pretty(label);
+    out.push({s,f,iv,kind,shape,label})}
+  return out}
+
+/* ---------- board drawing ---------- */
+const T=1-2**(-(MAXF+.75)/15);
+const fx=n=>NUT+(END-NUT)*(1-2**(-n/15))/T;
+const spread=x=>.9+.1*Math.min(1,Math.max(0,(x-NUT)/(END-NUT)));
+const noteX=f=>f===0?NUT-36:fx(f-1)*.44+fx(f)*.56;
+const sy=(s,x)=>CY+(s-2.5)*GAP*spread(x);
+const edge=x=>(2.5*GAP+17)*spread(x);
+function boardSVG(t){
+  const g=t.grain,e0=edge(NUT),e1=edge(END+12);
+  const poly=`${NUT-6},${CY-e0} ${END+12},${CY-e1} ${END+12},${CY+e1} ${NUT-6},${CY+e0}`;
+  let frets='',inl='',strs='',nums='';
+  for(let n=1;n<=MAXF;n++){const x=fx(n),e=edge(x);frets+=`<rect x="${x-1}" y="${CY-e}" width="4" height="${2*e}" fill="rgba(0,0,0,.35)"/><rect x="${x-2.6}" y="${CY-e}" width="5.2" height="${2*e}" fill="url(#fw)"/>`;
+    const m=(fx(n-1)+x)/2;nums+=`<text x="${m}" y="${H-8}" text-anchor="middle" font-size="${INL.includes(n)?17:14}" font-weight="${INL.includes(n)?700:500}" fill="currentColor" font-family="Barlow Condensed,Barlow,sans-serif">${n}</text>`;
+    if(INL.includes(n)){const ys=n===12?[CY-GAP*spread(m),CY+GAP*spread(m)]:[CY];ys.forEach(y=>inl+=`<circle cx="${m}" cy="${y}" r="8.5" fill="url(#pearl)"/>`)}}
+  const sw=[1.3,1.7,2.3,3,3.7,4.5];
+  for(let s=0;s<6;s++){const y0=sy(s,NUT),y1=sy(s,END+12),d=`M0 ${y0} L${NUT} ${y0} L${END+12} ${y1}`;
+    strs+=`<path d="${d}" transform="translate(1.5 3.2)" stroke="rgba(0,0,0,.38)" stroke-width="${sw[s]}" fill="none"/><path d="${d}" stroke="${s>2?t.wound:t.str}" stroke-width="${sw[s]}" fill="none"/>`;
+    strs+=s>2?`<path d="${d}" stroke="rgba(0,0,0,.35)" stroke-width="${sw[s]}" stroke-dasharray="1 1.1" fill="none"/>`:`<path d="${d}" transform="translate(0 -${sw[s]*.22})" stroke="rgba(255,255,255,.7)" stroke-width="${sw[s]*.35}" fill="none"/>`}
+  const bind=t.bind?`<path d="M${NUT-6} ${CY-e0} L${END+12} ${CY-e1}M${NUT-6} ${CY+e0} L${END+12} ${CY+e1}" stroke="${t.bind}" stroke-width="4"/>`:'';
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.n} guitar fretboard"><defs>
+<linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.wood[2]}"/><stop offset=".22" stop-color="${t.wood[0]}"/><stop offset=".55" stop-color="${t.wood[1]}"/><stop offset="1" stop-color="${t.wood[2]}"/></linearGradient>
+<linearGradient id="fw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${t.fret[0]}"/><stop offset=".45" stop-color="${t.fret[1]}"/><stop offset="1" stop-color="${t.fret[2]}"/></linearGradient>
+<radialGradient id="pearl" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="${t.inlay[0]}"/><stop offset="1" stop-color="${t.inlay[1]}"/></radialGradient>
+<linearGradient id="nut" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfc4ae"/><stop offset=".5" stop-color="#fbf6ea"/><stop offset="1" stop-color="#b9ad96"/></linearGradient>
+<linearGradient id="hd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${t.head}" stop-opacity="0"/><stop offset=".55" stop-color="${t.head}"/></linearGradient>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.0022 0.12" numOctaves="4" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 ${g[0]/255} 0 0 0 0 ${g[1]/255} 0 0 0 0 ${g[2]/255} 1.7 0 0 0 -0.62"/></filter>
+<filter id="sh" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-opacity=".35"/></filter>
+<clipPath id="bc"><polygon points="${poly}"/></clipPath></defs>
+<path d="M0 ${CY-e0-6} L${NUT-6} ${CY-e0-6} L${NUT-6} ${CY+e0+6} L0 ${CY+e0+6}Z" fill="url(#hd)"/>
+<g filter="url(#sh)"><polygon points="${poly}" fill="url(#wd)"/></g>
+<g clip-path="url(#bc)"><rect x="${NUT-6}" y="0" width="${END-NUT+20}" height="${H}" filter="url(#grain)" opacity="${t.go}"/>${inl}${frets}</g>${bind}
+<rect x="${NUT-9}" y="${CY-e0-2}" width="10" height="${2*e0+4}" rx="2" fill="url(#nut)"/>
+${strs}${nums}</svg>`}
+
+/* ---------- UI build ---------- */
+const keysEl=$('keys');
+keysEl.innerHTML=`<button class="k nav" id="prev" aria-label="Previous key">‹</button>`+KEYS.map((k,i)=>`<button class="k" data-k="${i}">${k}</button>`).join('')+`<button class="k nav" id="next" aria-label="Next key">›</button><span class="gap"></span><button class="k play" id="play" aria-pressed="false">▶ Cycle</button><select class="mini" id="order" aria-label="Cycle order">${Object.entries(ORDERS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select><select class="mini" id="speed" aria-label="Seconds per key">${[2,3,5,8].map(s=>`<option value="${s}">${s} s per key</option>`).join('')}</select>`;
+const opts=sel=>{let h='',g='';for(const s of SCALES){if(s.g!==g){if(g)h+='</optgroup>';g=s.g;h+=`<optgroup label="${g}">`}h+=`<option value="${s.id}">${s.n}</option>`}return h+'</optgroup>'};
+$('selP').innerHTML=opts();$('selS').innerHTML='<option value="none">None</option>'+opts();
+const seg=(el,items,key,fmt)=>{el.innerHTML=Object.entries(items).map(([k,v])=>`<button data-v="${k}" aria-pressed="false">${fmt?fmt(k,v):v}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;let v=b.dataset.v;if(key==='pos')v=+v;st[key]=v;update()}};
+seg($('segLab'),LABS,'labels');
+seg($('segOv'),OVS,'ov');
+seg($('segPaper'),{letter:'Letter',a4:'A4'},'paper');
+seg($('segTheme'),Object.fromEntries(Object.entries(THEMES).map(([k,t])=>[k,t.n])),'theme',(k,v)=>{const t=THEMES[k];return `<span class="sw"><i style="background:linear-gradient(${t.wood[0]},${t.wood[2]})"><u style="background:${t.p}"></u><u style="background:${t.s}"></u></i>${v}</span>`});
+
+const neck=$('neck'),layer=$('layer'),win=$('win'),dots=new Map();
+let curTheme=null;
+function drawBoard(){
+  const t=THEMES[st.theme];
+  if(curTheme!==st.theme){$('svgbox').innerHTML=boardSVG(t);curTheme=st.theme}
+  neck.dataset.ov=st.ov;
+  for(const k of['p','pt','s','st','hole','ring'])neck.style.setProperty('--'+k,t[k]);
+  const r=root(),P=SC[st.prim],S=st.sec==='none'?null:SC[st.sec];
+  let lo=0,hi=MAXF;
+  if(st.pos>0){const bx=boxes(P,r)[st.pos-1];if(bx){lo=bx.lo;hi=bx.hi}}
+  const list=collect(P,S,r,lo,hi,{...st,ascii:false}),seen=new Set();
+  for(const n of list){
+    const id=n.s+':'+(n.f-st.rootPos),x=noteX(n.f);let el=dots.get(id);const fresh=!el;
+    if(fresh){el=document.createElement('div');el.innerHTML='<i></i><b></b>';dots.set(id,el)}
+    el.style.left=(x/W*100)+'%';el.style.top=(sy(n.s,x)/H*100)+'%';
+    el.className=`dot ${n.kind} ${n.shape}${fresh?' in':''}`;
+    el.querySelector('b').textContent=n.label;
+    el.title=`${n.label||''} · string ${6-n.s}, fret ${n.f}`;
+    if(fresh){layer.append(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('in')))}
+    seen.add(id)}
+  for(const[id,el]of dots)if(!seen.has(id)){dots.delete(id);el.classList.add('out');setTimeout(()=>el.remove(),420)}
+  if(st.pos>0){const l=lo===0?0:fx(lo-1),rr=fx(hi);win.style.left=((l-4)/W*100)+'%';win.style.width=((rr-l+8)/W*100)+'%';win.style.opacity=1}else win.style.opacity=0;
+  return {lo,hi}}
+
+function strip(P,S,r){
+  const pm=labMap(P),sm=S?labMap(S):null,ps=spell(P,r),ss=S?spell(S,r):null;
+  let h=`<div class="h lab"></div>`+GEN.map((g,iv)=>`<div class="h">${pretty((pm.get(iv)||sm?.get(iv))||g)}</div>`).join('');
+  h+=`<div class="lab">${P.n.replace(/ \(.*/,'')}</div>`+GEN.map((g,iv)=>`<div class="${pm.has(iv)?'fp':'e'}">${pm.has(iv)?'●':''}</div>`).join('');
+  if(S)h+=`<div class="lab">${S.n.replace(/ \(.*/,'')}</div>`+GEN.map((g,iv)=>`<div class="${sm.has(iv)?'fs':'e'}">${sm.has(iv)?'●':''}</div>`).join('');
+  h+=`<div class="lab">Note</div>`+GEN.map((g,iv)=>`<div class="nn">${ps.get(iv)||ss?.get(iv)||''}</div>`).join('');
+  return h}
+
+function legend(){
+  const t=THEMES[st.theme],sty=`--p:${t.p};--pt:${t.pt};--s:${t.s};--st:${t.st};--hole:${t.hole};--ring:${t.ring}`;
+  const it=(cls,txt)=>`<div><span class="lg dot ${cls}" style="translate:0 0;position:relative;${sty}"><i></i></span>${txt}</div>`;
+  $('legend').dataset.ov=st.ov;
+  $('legend').innerHTML=it('p','Primary only')+it('s','Secondary only')+it('both','In both scales')+it('p tonic','Tonic (root)')+it('p rel','Relative / parent root');
+}
+
+let timer=null;
+function setKey(pc){const d=mod(pc-root()+6,12)-6;st.rootPos+=d;if(Math.abs(st.rootPos)>48)st.rootPos=pc;update()}
+function update(){
+  const r=root(),P=SC[st.prim],S=st.sec==='none'?null:SC[st.sec],ps=spell(P,r);
+  const nPos=boxes(P,r).length;if(st.pos>nPos)st.pos=0;
+  keysEl.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===r));
+  $('selP').value=st.prim;$('selS').value=st.sec;$('order').value=st.order;$('speed').value=st.speed;
+  $('qP').className='q '+P.q;$('qP').textContent=QN[P.q];
+  $('qS').className='q '+(S?S.q:'');$('qS').textContent=S?QN[S.q]:'';$('qS').style.display=S?'':'none';
+  $('segPos').innerHTML=['All',...Array.from({length:nPos},(_,i)=>i+1)].map((v,i)=>`<button data-v="${i}" aria-pressed="${st.pos===i}">${v}</button>`).join('');
+  $('segPos').onclick=e=>{const b=e.target.closest('button');if(b){st.pos=+b.dataset.v;update()}};
+  for(const[id,k]of[['segLab','labels'],['segOv','ov'],['segTheme','theme'],['segPaper','paper']])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k]));
+  $('tgP').checked=st.showP;$('tgS').checked=st.showS;
+  const w=drawBoard();
+  const K=KEYS[r];
+  $('title').innerHTML=`${K} <span class="p">${P.n.toLowerCase().replace('(','(').replace(/\b(ionian|aeolian|dorian|phrygian|lydian|mixolydian|locrian)\b/g,m=>m[0].toUpperCase()+m.slice(1))}</span>`+(S?` <span class="s">+ ${S.n}</span>`:'');
+  const relName=ps.get(P.rel[0]);
+  $('subtitle').textContent=`${P.n}: ${P.lb.map(pretty).join(' ')}  ·  ${P.iv.map(v=>ps.get(v)).join(' ')}  ·  ${P.rel[1]}: ${relName}`;
+  $('status').textContent=st.pos>0?`Position ${st.pos} of ${nPos} · frets ${w.lo}–${w.hi} · ${P.base?SC[P.base].n+' box shape':(P.iv.length===5?'two notes per string':'three notes per string')}`:`Full neck · frets 0–${MAXF}`;
+  $('strip').innerHTML=strip(P,S,r);
+  const f=[];
+  if(S){const ss=spell(S,r),pS=new Set(P.iv),sS=new Set(S.iv);
+    const add=S.iv.filter(v=>!pS.has(v)),miss=P.iv.filter(v=>!sS.has(v)),sh=P.iv.filter(v=>sS.has(v));
+    $('rdTitle').textContent=`${S.n} over ${P.n.toLowerCase()} in ${K}`;
+    f.push([`<b>${S.n}</b> adds ${add.length?add.map(v=>`${pretty(S.lb[S.iv.indexOf(v)])} (${ss.get(v)})`).join(', '):'nothing new'} to the ${P.n.toLowerCase()}.`,'var(--S)']);
+    f.push([miss.length?`${P.n} notes not in ${S.n}: ${miss.map(v=>`${pretty(P.lb[P.iv.indexOf(v)])} (${ps.get(v)})`).join(', ')}. Avoid or bend these when switching.`:`Every ${P.n.toLowerCase()} note is inside ${S.n}: ${sh.length} shared notes, so the pentatonic shape is a safe skeleton.`,'var(--P)']);
+    f.push([`${S.n} is a <b>${QN[S.q].toLowerCase()}</b> scale (its 3rd is ${S.iv.includes(4)?'a major 3':'a minor ♭3'}). ${S.rel[1]}: <b>${ss.get(S.rel[0])}</b>.`,S.q==='major'?'var(--maj)':S.q==='minor'?'var(--min)':'var(--dim)']);
+    $('tip').textContent=S.tip}
+  else{$('rdTitle').textContent=`${P.n} in ${K}`;f.push([`${P.n} is a <b>${QN[P.q].toLowerCase()}</b> scale. ${P.rel[1]}: <b>${relName}</b>.`,'var(--P)']);f.push([`Pick a secondary scale to see the notes it adds on top.`,'var(--S)']);$('tip').textContent=P.tip}
+  $('facts').innerHTML=f.map(([t,c])=>`<li style="--c:${c}">${t}</li>`).join('');
+  $('pdfBtn').textContent=`Download PDF for ${K}`;
+  legend();save()}
+
+keysEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){stop();setKey(+b.dataset.k)}else if(b.id==='prev'){stop();setKey(root()-1)}else if(b.id==='next'){stop();setKey(root()+1)}else if(b.id==='play'){timer?stop():start()}};
+$('order').onchange=e=>{st.order=e.target.value;save();if(timer){stop();start()}};
+$('speed').onchange=e=>{st.speed=+e.target.value;save();if(timer){stop();start()}};
+function start(){const step=ORDERS[st.order][1];timer=setInterval(()=>setKey(root()+step),st.speed*1000);$('play').setAttribute('aria-pressed','true');$('play').textContent='❚❚ Pause'}
+function stop(){if(timer)clearInterval(timer);timer=null;$('play').setAttribute('aria-pressed','false');$('play').textContent='▶ Cycle'}
+$('selP').onchange=e=>{st.prim=e.target.value;st.pos=0;update()};
+$('selS').onchange=e=>{st.sec=e.target.value;update()};
+$('swap').onclick=()=>{if(st.sec==='none')return;[st.prim,st.sec]=[st.sec,st.prim];st.pos=0;update()};
+$('tgP').onchange=e=>{st.showP=e.target.checked;update()};
+$('tgS').onchange=e=>{st.showS=e.target.checked;update()};
+document.addEventListener('keydown',e=>{if(e.target.closest('select,input'))return;
+  if(e.key==='ArrowRight'){stop();setKey(root()+1);e.preventDefault()}
+  else if(e.key==='ArrowLeft'){stop();setKey(root()-1);e.preventDefault()}
+  else if(/^[0-7]$/.test(e.key)){const n=boxes(SC[st.prim],root()).length;if(+e.key<=n){st.pos=+e.key;update()}}
+  else if(e.key===' '&&!e.target.closest('button')){timer?stop():start();e.preventDefault()}});
+
+/* ---------- PDF pack ---------- */
+const C={P:[226,80,38],S:[14,132,152],ink:[30,26,23],mut:[118,110,102],board:[250,245,236],fret:[178,168,154],str:[132,124,116],inl:[226,216,200],line:[226,219,208],maj:[196,132,0],min:[52,84,180],dim:[110,110,110],soft:[244,240,233]};
+let dlP=null;try{dlP=window.claude&&window.claude.use?window.claude.use('downloads'):null}catch(e){}
+function loadPDF(){if(window.jspdf)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>no(new Error('Could not load the PDF library.'));document.head.append(s)})}
+setTimeout(()=>loadPDF().catch(()=>{}),1500);
+function makePDF(){
+  const paper=st.paper==='a4'?[842,595]:[792,612],PW=paper[0],PH=paper[1],M=30;
+  const d=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:st.paper==='a4'?'a4':'letter',compress:true});
+  const F=c=>d.setFillColor(c[0],c[1],c[2]),D=c=>d.setDrawColor(c[0],c[1],c[2]),Tc=c=>d.setTextColor(c[0],c[1],c[2]);
+  const font=(sz,w)=>{d.setFont('helvetica',w||'normal');d.setFontSize(sz)};
+  const r=root(),P=SC[st.prim],K=asc(KEYS[r]),ps=spell(P,r),lab=st.labels;
+  const others=SCALES.filter(s=>s.id!==P.id),total=3+others.length-1;let page=0;
+  function shp(kind,cx,cy,rr,style){if(kind==='tonic')d.roundedRect(cx-rr,cy-rr,2*rr,2*rr,rr*.34,rr*.34,style);else if(kind==='rel'){const q=rr*1.25;d.lines([[q,q],[-q,q],[-q,-q]],cx,cy-q,[1,1],style,true)}else d.circle(cx,cy,rr,style)}
+  function dot(n,cx,cy,rr){
+    if(n.shape==='tonic'){d.setLineWidth(rr*.15);D(C.ink);shp('tonic',cx,cy,rr*1.38,'S')}
+    let tcol=[255,255,255];
+    if(n.kind==='both'){F(C.S);shp(n.shape,cx,cy,rr*1.25,'F');F(C.P);shp(n.shape,cx,cy,rr,'F')}
+    else if(n.kind==='p'){F(C.P);shp(n.shape,cx,cy,rr,'F')}
+    else{F([255,255,255]);D(C.S);d.setLineWidth(rr*.24);shp(n.shape,cx,cy,rr*.92,'FD');tcol=C.S}
+    if(n.label){font(rr*(n.label.length>2?.88:1.1),'bold');Tc(tcol);d.text(n.label,cx,cy+rr*.05,{align:'center',baseline:'middle'})}}
+  function board(x,y,w,h,lo,hi,real,notes,o){
+    o=o||{};const fr=[];for(let f=lo;f<=hi;f++)fr.push(f);
+    const wt=f=>f===0?.62:(real?2**(-(f-1)/15):1),tot=fr.reduce((a,f)=>a+wt(f),0),B={};let cx=x;
+    for(const f of fr){const ww=wt(f)*w/tot;B[f]=[cx,cx+ww];cx+=ww}
+    const bx=lo===0?B[0][1]:x,gap=h/6;
+    F(C.board);d.rect(bx,y,x+w-bx,h,'F');
+    F(C.inl);for(const f of fr)if(INL.includes(f%24)&&f>0){const m=(B[f][0]+B[f][1])/2,ir=Math.min(gap*.24,(B[f][1]-B[f][0])*.16);(f===12?[y+gap*2,y+gap*4]:[y+h/2]).forEach(yy=>d.circle(m,yy,ir,'F'))}
+    D(C.fret);d.setLineWidth(.9);for(const f of fr)if(f>0)d.line(B[f][1],y,B[f][1],y+h);
+    if(lo===0){D(C.ink);d.setLineWidth(3.2);d.line(bx,y-.5,bx,y+h+.5)}else{D(C.fret);d.setLineWidth(.9);d.line(x,y,x,y+h)}
+    for(let i=0;i<6;i++){D(C.str);d.setLineWidth(.35+i*.15);d.line(lo===0?x+2:x,y+gap*(i+.5),x+w,y+gap*(i+.5))}
+    for(const f of fr){if(f===0)continue;const m=(B[f][0]+B[f][1])/2,big=INL.includes(f);font(o.ns||7.5,big?'bold':'normal');Tc(big?C.ink:C.mut);d.text(String(f),m,y+h+(o.ns||7.5)+3,{align:'center'})}
+    for(const n of notes){const[l,rr]=B[n.f];dot(n,(l+rr)/2,y+gap*(n.s+.5),Math.min(gap*.42,(rr-l)*.4,o.rmax||99))}}
+  function positions(P2,S2,y,h){
+    const bx=boxes(P2,r),n=bx.length,g=n>5?10:14,w=(PW-2*M-(n-1)*g)/n;
+    bx.forEach((b,i)=>{const x=M+i*(w+g);font(9,'bold');Tc(C.ink);d.text(`Position ${i+1}`,x,y-6);font(8);Tc(C.mut);d.text(`frets ${b.lo}-${b.hi}`,x+w,y-6,{align:'right'});
+      board(x,y,w,h,b.lo,b.hi,false,collect(P2,S2,r,b.lo,b.hi,{showP:true,showS:true,labels:lab,ascii:true}),{ns:7,rmax:8})})}
+  function head(title,parts,qual){
+    F(C.P);d.roundedRect(M,M,50,50,8,8,'F');font(K.length>2?17:26,'bold');Tc([255,255,255]);d.text(KEYS[r].length>1?asc(KEYS[r]):K,M+25,M+26,{align:'center',baseline:'middle'});
+    let x=M+64;font(21,'bold');for(const[t,c]of parts){Tc(c);d.text(t,x,M+20);x+=d.getTextWidth(t)}
+    if(qual){font(9,'bold');const qt=QN[qual].toUpperCase(),qw=d.getTextWidth(qt)+16;F(C[qual==='major'?'maj':qual==='minor'?'min':'dim']);d.roundedRect(PW-M-qw,M+6,qw,17,8.5,8.5,'F');Tc([255,255,255]);d.text(qt,PW-M-qw/2,M+15,{align:'center',baseline:'middle'})}}
+  function foot(){page++;font(8);Tc(C.mut);d.text(`Fretboard Scale Atlas  ·  Key of ${asc(KEYS[r])}  ·  primary: ${P.n}`,M,PH-16);d.text(`${page} / ${total}`,PW-M,PH-16,{align:'right'})}
+  function legendAt(x,y){
+    const items=[[{kind:'p',shape:''},`${P.n} only`],[{kind:'s',shape:''},'Overlay scale only'],[{kind:'both',shape:''},'In both scales'],[{kind:'p',shape:'tonic'},'Tonic (root)'],[{kind:'p',shape:'rel'},'Relative / parent root']];
+    font(9,'bold');Tc(C.ink);d.text('Legend',x,y);
+    items.forEach(([n,t],i)=>{const yy=y+16+i*17;dot({...n,label:''},x+7,yy,6);font(9);Tc(C.ink);d.text(t,x+22,yy+3)})}
+  function dnaRow(x,y,cw,ch,S2,isPrim){
+    const pm=labMap(P),sm=labMap(S2);
+    for(let iv=0;iv<12;iv++){const cx=x+iv*cw;
+      if(sm.has(iv)){F(isPrim||pm.has(iv)?C.P:C.S);d.roundedRect(cx+1.5,y,cw-3,ch,3,3,'F');font(8.5,'bold');Tc([255,255,255]);d.text(sm.get(iv),cx+cw/2,y+ch/2+.5,{align:'center',baseline:'middle'})}
+      else{F(C.soft);d.roundedRect(cx+1.5,y,cw-3,ch,3,3,'F');if(pm.has(iv)){D(C.P);d.setLineWidth(1);d.setLineDashPattern([2,1.6],0);d.roundedRect(cx+2,y+.5,cw-4,ch-1,3,3,'S');d.setLineDashPattern([],0)}}}}
+  // Page 1: primary overview
+  const relN=asc(ps.get(P.rel[0]));
+  head('',[[`${P.n}`,C.ink],['  ·  scale atlas',C.mut]],P.q);
+  font(10);Tc(C.ink);d.text(`${P.lb.join('  ')}     ·     ${P.iv.map(v=>asc(ps.get(v))).join('  ')}     ·     ${P.rel[1]}: ${relN}`,M+64,M+38);
+  font(9,'italic');Tc(C.mut);d.text(d.splitTextToSize(P.tip,PW-2*M-64),M+64,M+52);
+  board(M,M+78,PW-2*M,140,0,MAXF,true,collect(P,null,r,0,MAXF,{showP:true,showS:false,labels:lab,ascii:true}),{rmax:9.5});
+  positions(P,null,M+262,118);
+  const ty=M+420;font(11,'bold');Tc(C.ink);d.text('How to train with this pack',M,ty);
+  const how=[`1. Learn one position at a time. Say the interval out loud as you play each note, starting and ending on the tonic (square).`,`2. Connect neighbouring positions: each one shares its top-edge notes with the next.`,`3. On each overlay page, play the ${P.n.toLowerCase()} shape first, then add only the teal notes. Those added notes are what give each scale its colour.`,`4. Find the diamond (relative or parent root) in every shape: it links the major and minor views of the same notes.`,`5. Print with Labels set to Off for blank sheets, then fill in the intervals from memory.`];
+  font(9);Tc(C.ink);let yy=ty+15;for(const h of how){const ln=d.splitTextToSize(h,PW-2*M-200);d.text(ln,M,yy);yy+=ln.length*11+3}
+  legendAt(PW-M-160,ty);foot();
+  // Page 2: scale DNA
+  d.addPage();head('',[['Scale DNA',C.ink],[`  ·  every scale against the ${P.n.toLowerCase()}`,C.mut]]);
+  font(9);Tc(C.mut);d.text(`Orange = notes shared with the ${P.n.toLowerCase()}. Teal = notes the scale adds. Dashed outline = a ${P.n.toLowerCase()} note the scale leaves out.`,M+64,M+40);
+  const nameW=150,qW=64,cw=(PW-2*M-nameW-qW-120)/12,ch=20,x0=M+nameW+qW;let y0=M+76;
+  GEN.forEach((g,iv)=>{font(8.5,'bold');Tc(C.ink);d.text(g,x0+iv*cw+cw/2,y0,{align:'center'});font(8);Tc(C.mut);d.text(asc(spell({iv:[iv],lb:[iv===0?'R':g]},r).get(iv)),x0+iv*cw+cw/2,y0+10,{align:'center'})});
+  font(8.5,'bold');Tc(C.ink);d.text('Changes',x0+12*cw+10,y0);
+  y0+=20;
+  for(const S2 of[P,...others]){const isP=S2.id===P.id;
+    font(10,isP?'bold':'normal');Tc(C.ink);d.text(S2.n,M,y0+ch/2+1,{baseline:'middle'});
+    font(7.5,'bold');const qt=QN[S2.q];F(C[S2.q==='major'?'maj':S2.q==='minor'?'min':'dim']);const qw=d.getTextWidth(qt)+10;d.roundedRect(M+nameW,y0+4,qw,12,6,6,'F');Tc([255,255,255]);d.text(qt,M+nameW+qw/2,y0+10.5,{align:'center',baseline:'middle'});
+    dnaRow(x0,y0,cw,ch,S2,isP);
+    if(!isP){const pS=new Set(P.iv),sS=new Set(S2.iv),add=S2.iv.filter(v=>!pS.has(v)).map(v=>'+'+S2.lb[S2.iv.indexOf(v)]),mi=P.iv.filter(v=>!sS.has(v)).map(v=>'-'+P.lb[P.iv.indexOf(v)]);font(8.5);Tc(C.ink);d.text([...add,...mi].join(' ')||'same notes',x0+12*cw+10,y0+ch/2+1,{baseline:'middle'})}
+    y0+=ch+(isP?10:5)}
+  foot();
+  // Overlay pages
+  for(const S2 of others){if(S2.id===P.id)continue;d.addPage();
+    const ss=spell(S2,r),pS=new Set(P.iv),sS=new Set(S2.iv);
+    head('',[[P.n,C.P],['  +  ',C.mut],[S2.n,C.S]],S2.q);
+    font(10);Tc(C.ink);d.text(`${S2.n}:  ${S2.lb.join('  ')}     ·     ${S2.iv.map(v=>asc(ss.get(v))).join('  ')}     ·     ${S2.rel[1]}: ${asc(ss.get(S2.rel[0]))}`,M+64,M+38);
+    const add=S2.iv.filter(v=>!pS.has(v)).map(v=>`${S2.lb[S2.iv.indexOf(v)]} (${asc(ss.get(v))})`),mi=P.iv.filter(v=>!sS.has(v)).map(v=>`${P.lb[P.iv.indexOf(v)]} (${asc(ps.get(v))})`);
+    font(9.5,'bold');Tc(C.S);const at=`Adds: ${add.join(', ')||'nothing'}`;d.text(at,M+64,M+52);
+    font(9.5,'normal');Tc(C.mut);d.text(`     ·     Leaves out: ${mi.join(', ')||'nothing'}`,M+64+d.getTextWidth(at)*1.02,M+52);
+    font(9,'italic');Tc(C.mut);d.text(d.splitTextToSize(S2.tip,PW-2*M-64)[0],M+64,M+65);
+    board(M,M+84,PW-2*M,136,0,MAXF,true,collect(P,S2,r,0,MAXF,{showP:true,showS:true,labels:lab,ascii:true}),{rmax:9.5});
+    positions(P,S2,M+262,112);
+    const sy0=M+420;font(9,'bold');Tc(C.ink);d.text('Interval map',M,sy0);
+    const scw=34,sx=M+110;GEN.forEach((g,iv)=>{font(8,'bold');Tc(C.mut);d.text(g,sx+iv*scw+scw/2,sy0,{align:'center'})});
+    font(9,'bold');Tc(C.P);d.text(P.n,M,sy0+18);dnaRow(sx,sy0+8,scw,17,P,true);
+    Tc(C.S);font(9,'bold');d.text(S2.n.replace(/ \(.*/,''),M,sy0+40);dnaRow(sx,sy0+30,scw,17,S2,false);
+    font(8.5);Tc(C.ink);GEN.forEach((g,iv)=>{const nm=ps.get(iv)||ss.get(iv);if(nm)d.text(asc(nm),sx+iv*scw+scw/2,sy0+60,{align:'center'})});
+    legendAt(PW-M-160,sy0);foot()}
+  return d}
+$('pdfBtn').onclick=async()=>{const b=$('pdfBtn'),m=$('pdfMsg');b.disabled=true;m.textContent='Building your pages…';
+  try{await loadPDF();const doc=makePDF(),bytes=doc.output('arraybuffer'),P=SC[st.prim];
+    const name=`${KEYASC[root()]} ${P.n.replace(/[^A-Za-z ]/g,'')} scale atlas.pdf`.replace(/\s+/g,' ');
+    const dl=dlP?await dlP:null;
+    if(dl){try{await dl.save({filename:name,data:bytes});m.textContent=`Saved ${name}.`}catch(err){m.textContent=err&&err.code==='declined'?'Download cancelled.':'This view can’t save files. Open the page in a browser to download.'}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=name;document.body.append(a);a.click();a.remove();m.textContent=`Downloaded ${name}.`}
+  }catch(err){m.textContent=err.message||'Something went wrong building the PDF.'}
+  b.disabled=false};
+window.__fsa={makePDF,loadPDF,st};
+update();
+}
+</script>
+</body>
+</html>
