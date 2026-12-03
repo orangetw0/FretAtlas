@@ -326,6 +326,8 @@ bass:{
  6:[['std','Standard (B E A D G C)',[23,28,33,38,43,48]],['dropa','Drop A',[21,28,33,38,43,48]]]}};
 const PCN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const OCT=m=>PCN[m%12]+(Math.floor(m/12)-1);
+const PCS=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],PCF=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const strName=pc=>(OPEN.some(x=>x===3||x===10)?PCF:OPEN.some(x=>x===1||x===6||x===8)?PCS:PCN)[pc];
 let OPEN=[4,11,7,2,9,4],OPENLOW=[0,5,10,15,19,24],SW=[1.3,1.7,2.3,3,3.7,4.5],WOUND=[0,0,0,1,1,1],MIDI=[40,45,50,55,59,64];
 const tunList=()=>TUN[st.inst.type][st.inst.n];
 const stdMidi=()=>tunList()[0][2];
@@ -454,7 +456,7 @@ function collect(P,S,r,lo,hi,o){
   const pm=labMap(P),sm=S?labMap(S):null,ps=spell(P,r),ss=S?spell(S,r):null,out=[];
   for(let s=0;s<NS;s++)for(let f=lo;f<=hi;f++){
     const pc=(OPEN[s]+f)%12,iv=mod(pc-r,12),inBox=!o.box||o.box.set.has(s+':'+f);
-    if(!inBox&&pm.has(iv))continue;
+    if(!inBox&&(P.base?SC[P.base]:P).iv.includes(iv))continue;
     const inP=o.showP&&pm.has(iv),inS=!!S&&o.showS&&sm.has(iv);
     const cr=o.chord?o.chord.roles.get(iv):null;
     if(!inP&&!inS&&!cr)continue;
@@ -500,7 +502,7 @@ function boardSVG(t){
 <g filter="url(#sh)"><polygon points="${poly}" fill="url(#wd)"/></g>
 <g clip-path="url(#bc)"><rect x="${NUT-6}" y="0" width="${END-NUT+20}" height="${H}" filter="url(#grain)" opacity="${t.go}"/>${inl}${frets}</g>${bind}
 <rect x="${NUT-9}" y="${CY-e0-2}" width="10" height="${2*e0+4}" rx="2" fill="url(#nut)"/>
-${strs}${nums}${OPEN.map((pc,i)=>`<text x="${VERT?9:2}" y="${sy(i,NUT)+(VERT?0:5)}"${tr(9,sy(i,NUT))}${VERT?' text-anchor="middle" dominant-baseline="middle"':''} font-size="${Math.min(16,GAP*.45)}" font-weight="700" fill="currentColor" font-family="Barlow Condensed,Barlow,sans-serif">${PCN[pc]}</text>`).join('')}</svg>`}
+${strs}${nums}${OPEN.map((pc,i)=>`<text x="${VERT?9:2}" y="${sy(i,NUT)+(VERT?0:5)}"${tr(9,sy(i,NUT))}${VERT?' text-anchor="middle" dominant-baseline="middle"':''} font-size="${Math.min(16,GAP*.45)}" font-weight="700" fill="currentColor" font-family="Barlow Condensed,Barlow,sans-serif">${strName(pc)}</text>`).join('')}</svg>`}
 
 /* ---------- UI build ---------- */
 document.querySelectorAll('[data-ic]').forEach(e=>{e.outerHTML=ic(e.dataset.ic,+(e.dataset.sz||20))});
@@ -801,7 +803,7 @@ function drawPack(d){
     const t0=bw?y+gap*.5:y,t1=bw?y+h-gap*.5:y+h;
     if(lo===0){D(C.ink);d.setLineWidth(3.2);d.line(bx,t0-.5,bx,t1+.5)}else{D(C.fret);d.setLineWidth(bw?.6:.9);d.line(x,t0,x,t1)}
     for(let i=0;i<NS;i++){D(C.str);d.setLineWidth((bw?.25:.3)+SW[i]*(bw?.12:.16));d.line(lo===0?x+2:x,y+gap*(i+.5),x+w,y+gap*(i+.5))}
-    if(lo===0&&o.names!==false&&hi-lo>8){font(Math.min(7,gap*.6),'bold');Tc(C.mut);for(let i=0;i<NS;i++)d.text(asc(PCN[OPEN[i]]),x-3,y+gap*(i+.5),{align:'right',baseline:'middle'})}
+    if(lo===0&&o.names!==false&&hi-lo>8){font(Math.min(7,gap*.6),'bold');Tc(C.mut);for(let i=0;i<NS;i++)d.text(asc(strName(OPEN[i])),x-3,y+gap*(i+.5),{align:'right',baseline:'middle'})}
     for(const f of fr){if(f===0)continue;const m=(B[f][0]+B[f][1])/2,big=INL.includes(f);font(o.ns||7.5,big?'bold':'normal');Tc(big?C.ink:C.mut);d.text(String(f),m,y+h+(o.ns||7.5)+2,{align:'center'})}
     const rad=n=>{const[l,rr]=B[n.f];return Math.min(gap*.47,(rr-l)*.4,o.rmax||99)};
     const hide=notes.some(n=>n.label&&fitSize(n,rad(n))<MINF);if(hide)hidAny=true;
@@ -918,7 +920,7 @@ function queuePreview(){clearTimeout(pvT);pvT=setTimeout(renderPreview,60);for(c
 function renderPreview(){
   const box=$('pvPages');if(!$('pvOv').classList.contains('open'))return;
   {const port=st.pdf.orient==='port',mx=port?8:5;if(st.pdf.rows>mx)st.pdf.rows=mx;$('pvRows').querySelectorAll('button').forEach(b=>{const off=+b.dataset.v>mx;b.disabled=off;b.title=off?'Needs portrait':'';b.setAttribute('aria-pressed',+b.dataset.v===st.pdf.rows)})}
-  $('pvRowsBox').style.display=st.pdf.pack==='rows'||st.pdf.chords?'':'none';$('pvOverlay').closest('label').style.display=st.pdf.pack==='rows'?'':'none';$('pvInkBox').style.display=st.pdf.pack==='rows'?'':'none';$('pvOverlay').checked=st.pdf.overlay;$('pvChords').checked=st.pdf.chords;
+  $('pvRowsBox').style.display=st.pdf.pack==='rows'?'':'none';$('pvOverlay').closest('label').style.display=st.pdf.pack==='rows'?'':'none';$('pvInkBox').style.display=st.pdf.pack==='rows'?'':'none';$('pvOverlay').checked=st.pdf.overlay;$('pvChords').checked=st.pdf.chords;
   const[PW,PH]=paperSize(),dpr=Math.min(2,window.devicePixelRatio||1),cssW=Math.min(PH>PW?700:980,box.clientWidth-48),sc=cssW/PW*dpr;
   const doc=new CanvasDoc(PW,PH,sc);drawPack(doc);
   const{P,pages}=packPlan();
@@ -945,7 +947,7 @@ $('pdfBtn').onclick=async()=>{const b=$('pdfBtn'),m=$('pdfMsg');b.disabled=true;
   try{await loadPDF();
     const doc=new window.jspdf.jsPDF({orientation:st.pdf.orient==='port'?'portrait':'landscape',unit:'pt',format:st.pdf.paper==='a4'?'a4':'letter',compress:true});
     drawPack(doc);const bytes=doc.output('arraybuffer'),P=SC[st.prim];
-    const name=`FretAtlas ${KEYASC[root()]} ${P.n.replace(/[^A-Za-z ]/g,'')} ${st.pdf.pack==='rows'?(st.pdf.ink==='bw'?'BW rows':'colour rows'):'colour atlas'}${st.pdf.orient==='port'?' portrait':''}.pdf`.replace(/\s+/g,' ');
+    const name=`FretAtlas ${KEYASC[root()]} ${P.n.replace(/[^A-Za-z ]/g,'')} ${st.pdf.pack==='rows'?(st.pdf.ink==='bw'?'BW rows':'colour rows'):'colour atlas'}${st.pdf.orient==='port'?' portrait':''}${st.pdf.chords?' with chords':''}.pdf`.replace(/\s+/g,' ');
     const dl=dlP?await dlP:null;
     if(dl){try{await dl.save({filename:name,data:bytes});m.textContent=`Saved ${name}.`}catch(err){m.textContent=err&&err.code==='declined'?'Download cancelled.':'This view can’t save files. Open the page in a browser to download.'}}
     else{const a=document.createElement('a');const u=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);m.textContent=`Downloaded ${name}.`}

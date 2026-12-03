@@ -3,7 +3,7 @@
 Environment variables (all optional):
   CHROME_PATH  use an installed Chrome/Chromium instead of Playwright's bundled one
   JSPDF_PATH   serve jsPDF from a local file instead of cdnjs (for offline runs)
-  OFFLINE=1    answer every other https:// request with an empty response
+  OFFLINE=1    answer Google Fonts requests with empty responses (no network needed)
 """
 import os
 import pathlib

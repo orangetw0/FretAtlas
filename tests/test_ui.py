@@ -92,3 +92,19 @@ def test_no_emoji_or_symbol_icons(page):
     html = page.content()
     for ch in "⎙⚙⇄▶❚✕●":
         assert ch not in html
+
+
+def test_blues_position_keeps_the_blue_note(page):
+    page.select_option("#selP", "blues")
+    page.select_option("#selS", "none")
+    page.click('#segPos button[data-v="1"]')
+    page.wait_for_timeout(600)
+    labels = page.evaluate("[...document.querySelectorAll('#layer .dot:not(.out) b')].map(b=>b.textContent)")
+    assert "♭5" in labels
+
+
+def test_open_e_names_g_sharp_at_the_nut(page):
+    page.click("#openSet")
+    page.select_option("#selTun", "opene")
+    names = page.evaluate("[...document.querySelectorAll('#svgbox text')].map(t=>t.textContent)")
+    assert "G♯" in names and "A♭" not in names
