@@ -21,11 +21,11 @@ An interactive guitar fretboard scale viewer for learning how scales overlay on 
 - Settings are remembered in the browser.
 
 ### Print & PDF (⎙)
-A live preview of every page before you download. Options: paper size (Letter / A4), labels (intervals / notes / blank), and which scales to include.
+A live preview of every page before you download. Options: paper size (Letter / A4), orientation (landscape / portrait), labels (intervals / notes / blank), and which scales to include. Both styles re-flow for portrait pages: position boxes wrap into a grid, and B&W rows fit up to 8 scales per page.
 
 Two styles:
 1. **Colour atlas** — the primary scale with its positions and a practice guide, a "scale DNA" chart comparing every scale to the primary, then one page per scale overlaid on the primary with full-neck and position views.
-2. **B&W rows** — printer-friendly: a plain line fretboard per scale, one row per scale in the chosen key (3–6 rows per page). Notes shared with the primary are solid black, added notes are hollow, the tonic is a square and the relative/parent root a diamond.
+2. **B&W rows** — printer-friendly: a plain line fretboard per scale, one row per scale in the chosen key (3–8 rows per page). Notes shared with the primary are solid black, added notes are hollow, the tonic is a square and the relative/parent root a diamond.
 
 ## Usage
 
@@ -33,4 +33,4 @@ Open `index.html` in a browser.
 
 Keyboard: ← → change key · 0–7 choose a position · Space starts/stops the key cycle · P opens print preview · Esc closes panels.
 
-`samples/` has example PDFs for A minor pentatonic in both styles.
+`samples/` has example PDFs for A minor pentatonic in both styles, landscape and portrait.

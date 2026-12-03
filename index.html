@@ -212,6 +212,7 @@ button{cursor:pointer}
     <div class="note" id="pvKey" style="margin:0"></div>
     <h3>Style</h3><div class="seg" id="pvPack"></div>
     <h3>Paper</h3><div class="seg" id="pvPaper"></div>
+    <h3>Orientation</h3><div class="seg" id="pvOrient"></div>
     <div id="pvRowsBox"><h3>Rows per page</h3><div class="seg" id="pvRows"></div>
       <label class="tg"><input type="checkbox" id="pvOverlay">Mark notes shared with the primary</label></div>
     <h3>Labels</h3><div class="seg" id="pvLab"></div>
@@ -260,7 +261,7 @@ const PALS={match:{n:'Match board'},fretatlas:{n:'FretAtlas',p:'#ff6b35',s:'#1fb
 const OVS={rings:'Rings',split:'Split',ghost:'Ghost'};
 const LABS={iv:'Intervals',note:'Notes',off:'Off'};
 const ORDERS={chrom:['Chromatic',1],fourths:['Fourths',5],fifths:['Fifths',7]};
-const DEF={rootPos:9,prim:'minpent',sec:'dorian',labels:'iv',pos:0,theme:'rosewood',ov:'rings',showP:true,showS:true,order:'fourths',speed:3,app:'auto',pal:'match',cp:{p:'#ff6b35',s:'#1fb5c4',ring:'#fff4e6'},frets:17,anim:'smooth',pdf:{pack:'color',paper:'letter',rows:4,labels:'iv',overlay:true,scales:SCALES.map(s=>s.id)}};
+const DEF={rootPos:9,prim:'minpent',sec:'dorian',labels:'iv',pos:0,theme:'rosewood',ov:'rings',showP:true,showS:true,order:'fourths',speed:3,app:'auto',pal:'match',cp:{p:'#ff6b35',s:'#1fb5c4',ring:'#fff4e6'},frets:17,anim:'smooth',pdf:{pack:'color',paper:'letter',orient:'land',rows:4,labels:'iv',overlay:true,scales:SCALES.map(s=>s.id)}};
 const mod=(a,n)=>((a%n)+n)%n;
 const pretty=s=>s.replace(/b(?=\d)/g,'♭').replace(/#/g,'♯');
 const asc=s=>s.replace(/𝄪/g,'x').replace(/𝄫/g,'bb').replace(/♯/g,'#').replace(/♭/g,'b');
@@ -354,7 +355,8 @@ seg($('segTheme'),Object.fromEntries(Object.entries(THEMES).map(([k,t])=>[k,t.n]
 const P_=k=>[()=>String(st.pdf[k]),v=>{st.pdf[k]=k==='rows'?+v:v;queuePreview()}];
 seg($('pvPack'),{color:'Colour atlas',bw:'B&W rows'},...P_('pack'));
 seg($('pvPaper'),{letter:'Letter',a4:'A4'},...P_('paper'));
-seg($('pvRows'),{3:'3',4:'4',5:'5',6:'6'},...P_('rows'));
+seg($('pvRows'),{3:'3',4:'4',5:'5',6:'6',7:'7',8:'8'},...P_('rows'));
+seg($('pvOrient'),{land:'Landscape',port:'Portrait'},...P_('orient'));
 seg($('pvLab'),{iv:'Intervals',note:'Notes',off:'Blank'},...P_('labels'));
 function renderPals(){const t=THEMES[st.theme];$('pals').innerHTML=Object.entries(PALS).map(([k,p])=>{const c=k==='match'?t:p;return `<button class="pal" data-p="${k}" aria-pressed="${st.pal===k}"><span><u style="background:${c.p}"></u><u style="background:${c.s}"></u></span>${p.n}</button>`}).join('')+`<button class="pal" data-p="custom" aria-pressed="${st.pal==='custom'}"><span><u style="background:${st.cp.p}"></u><u style="background:${st.cp.s}"></u></span>Custom</button>`}
 $('pals').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;if(k!=='custom'&&k!=='match')st.cp=clone({p:PALS[k].p,s:PALS[k].s,ring:PALS[k].ring});if(k==='match'){const t=THEMES[st.theme];st.cp={p:t.p,s:t.s,ring:t.ring}}st.pal=k;update()};
@@ -486,11 +488,11 @@ class CanvasDoc{
   getTextWidth(t){return this.x.measureText(t).width}
   splitTextToSize(t,w){const out=[];let cur='';for(const word of t.split(' ')){const tr=cur?cur+' '+word:word;if(this.getTextWidth(tr)>w&&cur){out.push(cur);cur=word}else cur=tr}if(cur)out.push(cur);return out}
 }
-function paperSize(){return st.pdf.paper==='a4'?[842,595]:[792,612]}
+function paperSize(){const b=st.pdf.paper==='a4'?[842,595]:[792,612];return st.pdf.orient==='port'?[b[1],b[0]]:b}
 function packPlan(){const P=SC[st.prim],others=SCALES.filter(s=>s.id!==P.id&&st.pdf.scales.includes(s.id));
   const pages=st.pdf.pack==='bw'?Math.ceil((1+others.length)/st.pdf.rows):2+others.length;return{P,others,pages}}
 function drawPack(d){
-  const[PW,PH]=paperSize(),M=30,bw=st.pdf.pack==='bw',col=colors();
+  const[PW,PH]=paperSize(),M=30,bw=st.pdf.pack==='bw',col=colors(),port=PH>PW;
   const C=bw?{P:[18,18,18],S:[18,18,18],sT:[18,18,18],Pt:[255,255,255],ink:[18,18,18],mut:[90,90,90],board:[255,255,255],fret:[40,40,40],str:[110,110,110],inl:[205,205,205],soft:[238,238,238],maj:[18,18,18],min:[18,18,18],dim:[18,18,18]}
     :{P:rgb(deepTo(col.p,.5)),S:rgb(deepTo(col.s,.4)),sT:rgb(deep(col.s)),Pt:null,ink:[30,26,23],mut:[118,110,102],board:[250,245,236],fret:[178,168,154],str:[132,124,116],inl:[226,216,200],soft:[244,240,233],maj:[196,132,0],min:[52,84,180],dim:[110,110,110]};
   if(!bw)C.Pt=rgb(onC('#'+C.P.map(v=>v.toString(16).padStart(2,'0')).join('')));
@@ -522,27 +524,29 @@ function drawPack(d){
   function logo(x,y,s){F(C.P);d.roundedRect(x,y,s,s,s*.26,s*.26,'F');D(C.Pt||[255,255,255]);d.setLineWidth(s*.04);[.32,.5,.68].forEach(k=>d.line(x+s*.16,y+s*k,x+s*.84,y+s*k));F(C.Pt||[255,255,255]);d.circle(x+s*.5,y+s*.32,s*.11,'F');F(bw?[255,255,255]:C.S);D(C.Pt||[255,255,255]);d.setLineWidth(s*.04);d.circle(x+s*.74,y+s*.68,s*.11,'FD')}
   function head(parts,qual,sub){
     F(C.P);d.roundedRect(M,M,50,50,8,8,'F');const ks=asc(KEYS[r]);font(ks.length>1?22:26,'bold');Tc(C.Pt);d.text(ks,M+25,M+26,{align:'center',baseline:'middle'});
-    let x=M+64;font(21,'bold');for(const[t,c]of parts){Tc(c);d.text(t,x,M+20);x+=d.getTextWidth(t)}
+    let x=M+64;font(21,'bold');const tw=parts.reduce((a,[t])=>a+d.getTextWidth(t),0),av=PW-M-x-(qual?78:0);font(Math.min(21,21*av/tw),'bold');for(const[t,c]of parts){Tc(c);d.text(t,x,M+20);x+=d.getTextWidth(t)}
     if(qual){font(9,'bold');const qt=QN[qual].toUpperCase(),qw=d.getTextWidth(qt)+16;if(bw){D(C.ink);d.setLineWidth(1);d.roundedRect(PW-M-qw,M+6,qw,17,8.5,8.5,'S');Tc(C.ink)}else{F(C[qual==='major'?'maj':qual==='minor'?'min':'dim']);d.roundedRect(PW-M-qw,M+6,qw,17,8.5,8.5,'F');Tc([255,255,255])}d.text(qt,PW-M-qw/2,M+15,{align:'center',baseline:'middle'})}
     if(sub){font(10);Tc(C.ink);d.text(sub,M+64,M+38)}}
   function foot(){page++;logo(M,PH-27,13);font(8,'bold');Tc(C.ink);d.text('FretAtlas',M+18,PH-17);font(8);Tc(C.mut);d.text(`Key of ${asc(KEYS[r])}  ·  primary: ${P.n}  ·  ${bw?'B&W rows':'colour atlas'}`,M+18+d.getTextWidth('FretAtlas')+8,PH-17);d.text(`${page} / ${total}`,PW-M,PH-17,{align:'right'})}
   function legendAt(x,y,items){font(9,'bold');Tc(C.ink);d.text('Legend',x,y);items.forEach(([n,t],i)=>{const yy=y+16+i*17;dot({...n,label:''},x+7,yy,6);font(9);Tc(C.ink);d.text(t,x+22,yy+3)})}
+  function legendRow(x,y,items){font(9,'bold');Tc(C.ink);d.text('Legend',x,y+3);x+=46;items.forEach(([n,t])=>{dot({...n,label:''},x+6,y,6);font(8.5);Tc(C.ink);d.text(t,x+16,y+3);x+=16+d.getTextWidth(t)+14})}
   function dnaRow(x,y,cw,ch,S2,isPrim){const pm=labMap(P),sm=labMap(S2);
     for(let iv=0;iv<12;iv++){const cx=x+iv*cw;
       if(sm.has(iv)){F(isPrim||pm.has(iv)?C.P:C.S);d.roundedRect(cx+1.5,y,cw-3,ch,3,3,'F');font(8.5,'bold');Tc(isPrim||pm.has(iv)?C.Pt:rgb(onC('#'+C.S.map(v=>v.toString(16).padStart(2,'0')).join(''))));d.text(sm.get(iv),cx+cw/2,y+ch/2+.5,{align:'center',baseline:'middle'})}
       else{F(C.soft);d.roundedRect(cx+1.5,y,cw-3,ch,3,3,'F');if(pm.has(iv)){D(C.P);d.setLineWidth(1);d.setLineDashPattern([2,1.6],0);d.roundedRect(cx+2,y+.5,cw-4,ch-1,3,3,'S');d.setLineDashPattern([],0)}}}}
-  function positions(P2,S2,y,h){const bx=boxes(P2,r),n=bx.length,g=n>5?10:14,w=(PW-2*M-(n-1)*g)/n;
-    bx.forEach((b,i)=>{const x=M+i*(w+g);font(9,'bold');Tc(C.ink);d.text(`Position ${i+1}`,x,y-6);font(8);Tc(C.mut);d.text(`frets ${b.lo}-${b.hi}`,x+w,y-6,{align:'right'});
-      board(x,y,w,h,b.lo,b.hi,false,collect(P2,S2,r,b.lo,b.hi,{showP:true,showS:true,labels:lab,ascii:true}),{ns:7,rmax:8})})}
+  function positions(P2,S2,y,h){const bx=boxes(P2,r),n=bx.length,g=n>5?10:14,cols=port?(n<=5?3:4):n,w=(PW-2*M-(cols-1)*g)/cols;
+    bx.forEach((b,i)=>{const x=M+(i%cols)*(w+g),yy=y+Math.floor(i/cols)*(h+30);font(9,'bold');Tc(C.ink);d.text(`Position ${i+1}`,x,yy-6);font(8);Tc(C.mut);d.text(`frets ${b.lo}-${b.hi}`,x+w,yy-6,{align:'right'});
+      board(x,yy,w,h,b.lo,b.hi,false,collect(P2,S2,r,b.lo,b.hi,{showP:true,showS:true,labels:lab,ascii:true}),{ns:7,rmax:port?9:8})});return y+Math.ceil(n/cols)*(h+30)}
   const fmt=(S2,sp)=>`${S2.lb.join('  ')}     ·     ${S2.iv.map(v=>asc(sp.get(v))).join('  ')}     ·     ${S2.rel[1]}: ${asc(sp.get(S2.rel[0]))}`;
 
   if(bw){
-    const N=st.pdf.rows,items=[P,...others],top=M+58,avail=PH-top-36,rh=avail/N,pm=labMap(P);
+    const N=st.pdf.rows,items=[P,...others],top=port?M+74:M+58,avail=PH-top-36,rh=avail/N,pm=labMap(P);
     for(let pg=0;pg*N<items.length;pg++){if(pg)d.addPage();
       logo(M,M,26);font(18,'bold');Tc(C.ink);d.text('FretAtlas',M+34,M+13);font(10);Tc(C.mut);d.text(`Key of ${asc(KEYS[r])}  ·  every scale on a plain neck${st.pdf.overlay?`, measured against the ${P.n.toLowerCase()}`:''}`,M+34,M+26);
       const lg=st.pdf.overlay?[[{kind:'p',shape:''},`in ${P.n}`],[{kind:'s',shape:''},'added note'],[{kind:'p',shape:'tonic'},'tonic'],[{kind:'p',shape:'rel'},'rel./parent root']]:[[{kind:'p',shape:''},'scale note'],[{kind:'p',shape:'tonic'},'tonic'],[{kind:'p',shape:'rel'},'rel./parent root']];
-      let lx=PW-M;for(let i=lg.length-1;i>=0;i--){font(8.5);const tw=d.getTextWidth(lg[i][1]);lx-=tw;Tc(C.ink);d.text(lg[i][1],lx,M+17);lx-=14;dot({...lg[i][0],label:''},lx+5,M+14,5);lx-=16}
-      D(C.ink);d.setLineWidth(.8);d.line(M,M+40,PW-M,M+40);
+      if(port){let lx=M+34;lg.forEach(([n,t])=>{dot({...n,label:''},lx+5,M+43,5);font(8.5);Tc(C.ink);d.text(t,lx+14,M+46);lx+=14+d.getTextWidth(t)+18})}
+      else{let lx=PW-M;for(let i=lg.length-1;i>=0;i--){font(8.5);const tw=d.getTextWidth(lg[i][1]);lx-=tw;Tc(C.ink);d.text(lg[i][1],lx,M+17);lx-=14;dot({...lg[i][0],label:''},lx+5,M+14,5);lx-=16}}
+      const rl=port?M+56:M+40;D(C.ink);d.setLineWidth(.8);d.line(M,rl,PW-M,rl);
       items.slice(pg*N,pg*N+N).forEach((S2,i)=>{const y=top+i*rh,sp=spell(S2,r);
         font(12,'bold');Tc(C.ink);d.text(S2.n,M,y+8);const nw=d.getTextWidth(S2.n);
         font(9);Tc(C.mut);d.text(fmt(S2,sp),M+nw+12,y+8);
@@ -554,42 +558,43 @@ function drawPack(d){
 
   // Colour atlas page 1
   head([[P.n,C.ink],['  ·  scale atlas',C.mut]],P.q,fmt(P,ps));
-  font(9,'italic');Tc(C.mut);d.text(d.splitTextToSize(P.tip,PW-2*M-64)[0],M+64,M+52);
-  board(M,M+78,PW-2*M,140,0,MAXF,true,collect(P,null,r,0,MAXF,{showP:true,showS:false,labels:lab,ascii:true}),{rmax:9.5});
-  positions(P,null,M+262,118);
-  const ty=M+420;font(11,'bold');Tc(C.ink);d.text('How to train with this pack',M,ty);
+  font(9,'italic');Tc(C.mut);d.text(d.splitTextToSize(P.tip,PW-2*M-64).slice(0,port?2:1),M+64,M+52);
+  board(M,M+(port?84:78),PW-2*M,port?150:140,0,MAXF,true,collect(P,null,r,0,MAXF,{showP:true,showS:false,labels:lab,ascii:true}),{rmax:9.5});
+  const pe=positions(P,null,port?M+276:M+262,port?110:118);
+  const ty=port?pe+8:M+420;font(11,'bold');Tc(C.ink);d.text('How to train with this pack',M,ty);
   const how=[`1. Learn one position at a time. Say the interval out loud as you play each note, starting and ending on the tonic (square).`,`2. Connect neighbouring positions: each one shares its top-edge notes with the next.`,`3. On each overlay page, play the ${P.n.toLowerCase()} shape first, then add only the hollow notes. Those added notes give each scale its colour.`,`4. Find the diamond (relative or parent root) in every shape: it links the major and minor views of the same notes.`,`5. Print with Blank labels, then fill in the intervals from memory.`];
-  font(9);Tc(C.ink);let yy=ty+15;for(const h of how){const ln=d.splitTextToSize(h,PW-2*M-200);d.text(ln,M,yy);yy+=ln.length*11+3}
+  font(9);Tc(C.ink);let yy=ty+15;for(const h of how){const ln=d.splitTextToSize(h,PW-2*M-(port?0:200));d.text(ln,M,yy);yy+=ln.length*11+3}
   const LG=[[{kind:'p',shape:''},`${P.n} only`],[{kind:'s',shape:''},'Overlay scale only'],[{kind:'both',shape:''},'In both scales'],[{kind:'p',shape:'tonic'},'Tonic (root)'],[{kind:'p',shape:'rel'},'Relative / parent root']];
-  legendAt(PW-M-160,ty,LG);foot();
+  if(port)legendRow(M,yy+10,LG);else legendAt(PW-M-160,ty,LG);foot();
   // page 2: DNA
   d.addPage();head([['Scale DNA',C.ink],[`  ·  against the ${P.n.toLowerCase()}`,C.mut]]);
-  font(9);Tc(C.mut);d.text(`Primary colour = notes shared with the ${P.n.toLowerCase()}. Secondary colour = notes the scale adds. Dashed outline = a primary note the scale leaves out.`,M+64,M+40);
-  const nameW=150,cw=(PW-2*M-nameW-64-120)/12,ch=20,x0=M+nameW+64;let y0=M+76;
+  font(9);Tc(C.mut);d.text(d.splitTextToSize(`Primary colour = notes shared with the ${P.n.toLowerCase()}. Secondary colour = notes the scale adds. Dashed outline = a primary note the scale leaves out.`,PW-2*M-64),M+64,M+40);
+  const nameW=port?120:150,qW=port?58:64,chW=port?96:120,cw=(PW-2*M-nameW-qW-chW)/12,ch=port?24:20,x0=M+nameW+qW;let y0=M+(port?84:76);
   GEN.forEach((g,iv)=>{font(8.5,'bold');Tc(C.ink);d.text(g,x0+iv*cw+cw/2,y0,{align:'center'});font(8);Tc(C.mut);d.text(asc(spell({iv:[iv],lb:[iv===0?'R':g]},r).get(iv)),x0+iv*cw+cw/2,y0+10,{align:'center'})});
   font(8.5,'bold');Tc(C.ink);d.text('Changes',x0+12*cw+10,y0);y0+=20;
   for(const S2 of[P,...others]){const isP=S2.id===P.id;
-    font(10,isP?'bold':'normal');Tc(C.ink);d.text(S2.n,M,y0+ch/2+1,{baseline:'middle'});
+    font(port?8.5:10,isP?'bold':'normal');Tc(C.ink);d.text(S2.n,M,y0+ch/2+1,{baseline:'middle'});
     font(7.5,'bold');const qt=QN[S2.q];F(C[S2.q==='major'?'maj':S2.q==='minor'?'min':'dim']);const qw=d.getTextWidth(qt)+10;d.roundedRect(M+nameW,y0+4,qw,12,6,6,'F');Tc([255,255,255]);d.text(qt,M+nameW+qw/2,y0+10.5,{align:'center',baseline:'middle'});
     dnaRow(x0,y0,cw,ch,S2,isP);
-    if(!isP){const pS=new Set(P.iv),sS=new Set(S2.iv),add=S2.iv.filter(v=>!pS.has(v)).map(v=>'+'+S2.lb[S2.iv.indexOf(v)]),mi=P.iv.filter(v=>!sS.has(v)).map(v=>'-'+P.lb[P.iv.indexOf(v)]);font(8.5);Tc(C.ink);d.text([...add,...mi].join(' ')||'same notes',x0+12*cw+10,y0+ch/2+1,{baseline:'middle'})}
-    y0+=ch+(isP?10:5)}
+    if(!isP){const pS=new Set(P.iv),sS=new Set(S2.iv),add=S2.iv.filter(v=>!pS.has(v)).map(v=>'+'+S2.lb[S2.iv.indexOf(v)]),mi=P.iv.filter(v=>!sS.has(v)).map(v=>'-'+P.lb[P.iv.indexOf(v)]);font(port?7.5:8.5);Tc(C.ink);const cl=d.splitTextToSize([...add,...mi].join(' ')||'same notes',chW-12).slice(0,2);d.text(cl,x0+12*cw+10,y0+ch/2+1-(cl.length-1)*(port?4.3:4.9),{baseline:'middle'})}
+    y0+=ch+(isP?10:port?7:5)}
   foot();
   for(const S2 of others){d.addPage();
     const ss=spell(S2,r),pS=new Set(P.iv),sS=new Set(S2.iv);
     head([[P.n,C.P],['  +  ',C.mut],[S2.n,C.sT]],S2.q,`${S2.n}:  ${fmt(S2,ss)}`);
     const add=S2.iv.filter(v=>!pS.has(v)).map(v=>`${S2.lb[S2.iv.indexOf(v)]} (${asc(ss.get(v))})`),mi=P.iv.filter(v=>!sS.has(v)).map(v=>`${P.lb[P.iv.indexOf(v)]} (${asc(ps.get(v))})`);
     font(9.5,'bold');Tc(C.sT);const at=`Adds: ${add.join(', ')||'nothing'}`;d.text(at,M+64,M+52);const aw=d.getTextWidth(at);
-    font(9.5,'normal');Tc(C.mut);d.text(`     ·     Leaves out: ${mi.join(', ')||'nothing'}`,M+64+aw,M+52);
-    font(9,'italic');Tc(C.mut);d.text(d.splitTextToSize(S2.tip,PW-2*M-64)[0],M+64,M+65);
-    board(M,M+84,PW-2*M,136,0,MAXF,true,collect(P,S2,r,0,MAXF,{showP:true,showS:true,labels:lab,ascii:true}),{rmax:9.5});
-    positions(P,S2,M+262,112);
-    const sy0=M+420;font(9,'bold');Tc(C.ink);d.text('Interval map',M,sy0);
+    font(9.5,'normal');Tc(C.mut);const lo_=`Leaves out: ${mi.join(', ')||'nothing'}`,two=aw+d.getTextWidth('     ·     '+lo_)>PW-2*M-64,ex=two?13:0;
+    if(two)d.text(lo_,M+64,M+65);else d.text('     ·     '+lo_,M+64+aw,M+52);
+    font(9,'italic');Tc(C.mut);const tl=d.splitTextToSize(S2.tip,PW-2*M-64).slice(0,port?2:1);d.text(tl,M+64,M+65+ex);
+    const ny=M+84+ex+(tl.length-1)*10;board(M,ny,PW-2*M,port?150:136,0,MAXF,true,collect(P,S2,r,0,MAXF,{showP:true,showS:true,labels:lab,ascii:true}),{rmax:9.5});
+    const pe2=positions(P,S2,port?ny+194:M+262,port?108:112);
+    const sy0=port?pe2+6:M+420;font(9,'bold');Tc(C.ink);d.text('Interval map',M,sy0);
     const scw=34,sx=M+110;GEN.forEach((g,iv)=>{font(8,'bold');Tc(C.mut);d.text(g,sx+iv*scw+scw/2,sy0,{align:'center'})});
     font(9,'bold');Tc(C.P);d.text(P.n,M,sy0+18);dnaRow(sx,sy0+8,scw,17,P,true);
     Tc(C.sT);font(9,'bold');d.text(S2.n.replace(/ \(.*/,''),M,sy0+40);dnaRow(sx,sy0+30,scw,17,S2,false);
     font(8.5);Tc(C.ink);GEN.forEach((g,iv)=>{const nm=ps.get(iv)||ss.get(iv);if(nm)d.text(asc(nm),sx+iv*scw+scw/2,sy0+60,{align:'center'})});
-    legendAt(PW-M-160,sy0,LG);foot()}
+    if(port)legendRow(M,sy0+86,LG);else legendAt(PW-M-160,sy0,LG);foot()}
   return d}
 
 /* ---------- preview ---------- */
@@ -604,7 +609,7 @@ function queuePreview(){clearTimeout(pvT);pvT=setTimeout(renderPreview,60);for(c
 function renderPreview(){
   const box=$('pvPages');if(!$('pvOv').classList.contains('open'))return;
   $('pvRowsBox').style.display=st.pdf.pack==='bw'?'':'none';$('pvOverlay').checked=st.pdf.overlay;
-  const[PW,PH]=paperSize(),dpr=Math.min(2,window.devicePixelRatio||1),cssW=Math.min(980,box.clientWidth-48),sc=cssW/PW*dpr;
+  const[PW,PH]=paperSize(),dpr=Math.min(2,window.devicePixelRatio||1),cssW=Math.min(PH>PW?700:980,box.clientWidth-48),sc=cssW/PW*dpr;
   const doc=new CanvasDoc(PW,PH,sc);drawPack(doc);
   const{P,pages}=packPlan();
   $('pvKey').textContent=`Key of ${KEYS[root()]} · primary ${P.n} · ${pages} page${pages>1?'s':''}`;
@@ -619,9 +624,9 @@ function loadPDF(){if(window.jspdf)return Promise.resolve();return new Promise((
 setTimeout(()=>loadPDF().catch(()=>{}),1500);
 $('pdfBtn').onclick=async()=>{const b=$('pdfBtn'),m=$('pdfMsg');b.disabled=true;m.textContent='Building your PDF…';
   try{await loadPDF();
-    const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:st.pdf.paper==='a4'?'a4':'letter',compress:true});
+    const doc=new window.jspdf.jsPDF({orientation:st.pdf.orient==='port'?'portrait':'landscape',unit:'pt',format:st.pdf.paper==='a4'?'a4':'letter',compress:true});
     drawPack(doc);const bytes=doc.output('arraybuffer'),P=SC[st.prim];
-    const name=`FretAtlas ${KEYASC[root()]} ${P.n.replace(/[^A-Za-z ]/g,'')} ${st.pdf.pack==='bw'?'BW rows':'colour atlas'}.pdf`.replace(/\s+/g,' ');
+    const name=`FretAtlas ${KEYASC[root()]} ${P.n.replace(/[^A-Za-z ]/g,'')} ${st.pdf.pack==='bw'?'BW rows':'colour atlas'}${st.pdf.orient==='port'?' portrait':''}.pdf`.replace(/\s+/g,' ');
     const dl=dlP?await dlP:null;
     if(dl){try{await dl.save({filename:name,data:bytes});m.textContent=`Saved ${name}.`}catch(err){m.textContent=err&&err.code==='declined'?'Download cancelled.':'This view can’t save files. Open the page in a browser to download.'}}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=name;document.body.append(a);a.click();a.remove();m.textContent=`Downloaded ${name}.`}
