@@ -12,11 +12,12 @@ A guitar fretboard scale viewer. Start from the pentatonic and see which notes e
 - **Added and dropped notes.** Notes the secondary adds are hollow. Primary notes it leaves out are dashed.
 - **Root and relative root.** The root is a square. The relative major/minor root (or a mode's parent major) is a diamond. **Play it from …** moves the root to the diamond and keeps every note in place, so C major turns into A natural minor with the same dots.
 - **Positions:** 5 pentatonic boxes, or 7 three-notes-per-string shapes for 7-note scales.
+- **Chords in the key (optional).** The chord bar under the neck lists the triads or 7th chords of the key, with Roman numerals (i, ii, ♭III, IV...). Pick one and its notes turn the chord colour, labelled 1, 3, 5 (and 7), while the rest of the scale fades. The chords come from the secondary scale if it has 7 notes, otherwise from the primary, or from natural minor / major when the primary is a pentatonic. [ and ] step through them. The chord stays selected when you change key or drag the shape.
 - **Labels:** intervals, note names, or none.
 - The legend sits right under the neck.
 
 ### Settings (⚙)
-App theme, note colours (presets or your own), board finish, overlay style, frets shown, animation speed, reset. Settings are saved in the browser.
+Instrument (guitar with 6, 7 or 8 strings; bass with 4, 5 or 6), app theme, note colours (presets or your own, including the chord colour), board finish, overlay style, frets shown, animation speed, reset. Settings are saved in the browser.
 
 ### Print and PDF (⎙)
 The preview shows every page before you download. You choose the paper (Letter or A4), orientation, labels (intervals, notes or blank) and which scales to include.
@@ -24,10 +25,12 @@ The preview shows every page before you download. You choose the paper (Letter o
 1. **Colour atlas.** The primary scale with its positions, a chart comparing every scale to the primary, then one page per scale laid over the primary.
 2. **B&W rows.** One scale per row on a plain fretboard, 3 to 8 rows per page. If the dots get too small for readable text (under 5.5 pt), they print without labels and each row heading lists the notes.
 
+Tick **Add chord pages** to add one row per chord of the key at the end, in either style.
+
 ## Usage
 
 Open `index.html` in a browser.
 
 Keyboard: ← → change key · 0–7 pick a position · Space starts or stops the cycle · P opens the print preview · Esc closes panels.
 
-`samples/` has example PDFs for A minor pentatonic.
+`samples/` has example PDFs for A minor pentatonic, and one for A Dorian with triad pages.
