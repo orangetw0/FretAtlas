@@ -12,8 +12,9 @@ A guitar fretboard scale viewer. Start from the pentatonic and see which notes e
 - **Added and dropped notes.** Notes the secondary adds are hollow. Primary notes it leaves out are dashed.
 - **Root and relative root.** The root is a square. The relative major/minor root (or a mode's parent major) is a diamond. **Play it from …** moves the root to the diamond and keeps every note in place, so C major turns into A natural minor with the same dots.
 - **Positions:** 5 pentatonic boxes (two notes per string), or 7 shapes with three notes per string for 7-note scales. Only the notes of the shape are shown. If part of a shape falls off the neck, the status line says so.
-- **Scale steps.** A card of common moves from a scale you know to a related one: major pentatonic to major (adds F and B in C), minor pentatonic to blues (adds E♭ in A), natural minor to harmonic minor (raises the 7), and so on. Picking one sets both scales and keeps the shape where it is, switching to the relative key when needed.
-- **Chords in the key (optional).** The chord bar under the neck lists the triads or 7th chords of the key, with Roman numerals (i, ii, ♭III, IV...). Pick one and its notes turn the chord colour, labelled 1, 3, 5 (and 7), while the rest of the scale fades. The chords come from the secondary scale if it has 7 notes, otherwise from the primary, or from natural minor / major when the primary is a pentatonic. [ and ] step through them. The chord stays selected when you change key or drag the shape.
+- **Scale steps.** Common moves from a scale you know to a related one, shown as intervals with the note names underneath: major pentatonic to major (+4 +7, F and B in C), minor pentatonic to blues (+♭5, E♭ in A), natural minor to harmonic minor (♭7 up to 7), and so on. Picking one sets both scales, keeps the shape where it is, switches to the relative key when needed (with a short notice), and scrolls the neck into view.
+- **Key names** follow the major key a scale belongs to, so B♭ minor's relative major is D♭ (not C♯), and the key buttons follow the current scale.
+- **Chords in the key (optional).** The chord bar under the neck lists the triads or 7th chords of the key, with Roman numerals (i, ii, ♭III, IV...). Pick one and its notes turn the chord colour, still labelled from the key root, while the rest of the scale fades. PDF chord pages label chord tones 1, 3, 5 (and 7). The chords come from the secondary scale if it has 7 notes, otherwise from the primary, or from natural minor / major when the primary is a pentatonic. [ and ] step through them. The chord stays selected when you change key or drag the shape.
 - **Labels:** intervals, note names, or none.
 - The legend sits right under the neck and only lists the marker types on screen.
 
@@ -32,7 +33,7 @@ You can also set each string to any note (Custom). The neck, string gauges, note
 The preview shows every page before you download. You choose the paper (Letter or A4), orientation, labels (intervals, notes or blank) and which scales to include.
 
 1. **Atlas** (colour only). The primary scale with its positions, a chart comparing every scale to the primary, then one page per scale laid over the primary.
-2. **Rows**, in colour or black and white. One scale per row on a plain fretboard, 3 to 8 rows per page. If the dots get too small for readable text (under 5 pt), or a label would not fit inside its shape with a margin, they print without labels and each row heading lists the notes.
+2. **Rows**, in colour or black and white. One scale per row on a plain fretboard, 3 to 5 rows per landscape page or 3 to 8 per portrait page. If the dots get too small for readable text (under 5 pt), or a label would not fit inside its shape with a margin, they print without labels and each row heading lists the notes.
 
 Tick **Add chord pages** to add one row per chord of the key at the end, in either style.
 
